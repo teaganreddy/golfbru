@@ -56,7 +56,8 @@ project changes, update the relevant section here in the same piece of work.
   (signed in as `teaganreddy` on phone and CLI). Phone and Mac must share Wi-Fi.
 - Real app on the phone (free, no App Store): GitHub Actions workflow
   `.github/workflows/ios-unsigned.yml` ("iOS build (unsigned)", run manually from the Actions
-  tab) builds an unsigned `GolfBru.ipa` on `macos-26` with the newest Xcode 26 (SDK 58 needs
+  tab) builds an unsigned `GolfBru.ipa` on `macos-26-intel` (arm64 `macos-26` hit capacity cancellations)
+  with the newest Xcode 26 (SDK 58 needs
   26.4+), via `expo prebuild` + `pod install` + `xcodebuild` with signing off. Download the
   `GolfBru-ipa` artifact, install with **Sideloadly** using a (spare) free Apple ID.
   Free Apple ID installs expire every **7 days**: re-sign in Sideloadly; data survives.
