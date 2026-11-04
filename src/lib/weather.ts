@@ -11,7 +11,8 @@ export async function fetchConditions([lat, lon]: LatLng): Promise<Conditions> {
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     '&current=temperature_2m,relative_humidity_2m,dew_point_2m,surface_pressure,' +
     'wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh';
-  const res = await fetch(url);
+  // no-cache so the Update weather button really asks again
+  const res = await fetch(url, { headers: { 'Cache-Control': 'no-cache' } });
   if (!res.ok) throw new Error(`Weather ${res.status}`);
   const { current } = await res.json();
   return {

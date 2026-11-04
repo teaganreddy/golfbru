@@ -28,11 +28,11 @@ function HoleView() {
   const { round, course, order, setHole, setScore, bag } = useStore();
   const r = round!;
   const hole = course.holes[r.hole];
-  const target = hole.green.middle;
+  const green = hole.green.middle;
 
   const { fix, updating, denied, update } = useOnDemandLocation(r.hole);
   // A fix only counts on the hole it was taken on; a new hole measures from its tee until you update.
-  const offCourse = !!fix && distance(fix.coords, target) > OFF_COURSE_M;
+  const offCourse = !!fix && distance(fix.coords, green) > OFF_COURSE_M;
   const live = !!fix && fix.hole === r.hole && !offCourse;
   const player: LatLng = live ? fix.coords : hole.tee;
   const [lat, lon] = player;
@@ -48,7 +48,44 @@ function HoleView() {
       .catch(() => (fetchedAt.current = 0));
   }, [fix, hole.tee]);
 
+  const [weatherState, setWeatherState] = useState<'idle' | 'loading' | 'failed'>('idle');
+  const refreshWeather = async () => {
+    setWeatherState('loading');
+    try {
+      setConditions(await fetchConditions(hole.tee));
+      fetchedAt.current = Date.now();
+      setWeatherState('idle');
+    } catch {
+      setWeatherState('failed');
+    }
+  };
+
+  // Tap the map to aim somewhere other than the flag. A target belongs to one hole, like a GPS fix.
+  const [aim, setAim] = useState<{ hole: number; at: LatLng } | null>(null);
+  const [dragAt, setDragAt] = useState<LatLng | null>(null);
+  const marker = aim?.hole === r.hole ? aim.at : null;
+  const aimAt = marker ? (dragAt ?? marker) : null;
+  const end = aimAt ?? green;
+
+  const [aimLat, aimLon] = marker ?? [null, null];
+  const [aimElevation, setAimElevation] = useState<{ at: string; metres: number } | null>(null);
+  useEffect(() => {
+    if (aimLat == null || aimLon == null) return;
+    let current = true;
+    fetchElevation([aimLat, aimLon])
+      .then((metres) => current && setAimElevation({ at: `${aimLat},${aimLon}`, metres }))
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [aimLat, aimLon]);
+  // While dragging, or until the target's height arrives, plays like leaves out the slope.
+  const targetElevation = !dragAt && aimElevation?.at === `${aimLat},${aimLon}` ? aimElevation.metres : null;
+  const endElevation = marker ? targetElevation : hole.green.elevation;
+
   const [showWhy, setShowWhy] = useState(false);
+  // Remembers which hole the list was opened on, so it starts closed on each new hole.
+  const [hazardsOpenOn, setHazardsOpenOn] = useState<number | null>(null);
   const [playerElevation, setPlayerElevation] = useState<number | null>(null);
   useEffect(() => {
     let live = true;
@@ -60,11 +97,12 @@ function HoleView() {
     };
   }, [lat, lon]);
 
-  const metres = Math.round(distance(player, target));
-  const elevationChange = playerElevation == null ? null : hole.green.elevation - playerElevation;
-  const pl = playsLike(metres, bearing(player, target), elevationChange, conditions);
+  const metres = Math.round(distance(player, end));
+  const elevationChange = playerElevation == null || endElevation == null ? null : endElevation - playerElevation;
+  const pl = playsLike(metres, bearing(player, end), elevationChange, conditions);
   const club = pickClub(bag, pl.distance);
-  const hazards = hazardsAhead(player, target, hole.hazards);
+  const hazards = hazardsAhead(player, end, hole.hazards);
+  const hazardsOpen = hazardsOpenOn === r.hole && hazards.length > 0;
 
   const pos = order.indexOf(r.hole);
   const prev = pos > 0 ? course.holes[order[pos - 1]] : null;
@@ -83,21 +121,67 @@ function HoleView() {
   return (
     <View style={styles.screen}>
       <View style={styles.mapWrap}>
-        <HoleMap hole={hole} player={live ? player : null} metres={metres} />
+        <HoleMap
+          hole={hole}
+          origin={player}
+          showPlayer={live}
+          flagMetres={aimAt ? Math.round(distance(aimAt, green)) : metres}
+          target={aimAt}
+          targetMetres={metres}
+          onSetTarget={(at) => {
+            setAim({ hole: r.hole, at });
+            setDragAt(null);
+          }}
+          onDragTarget={setDragAt}
+        />
         <SafeAreaView edges={['top']} style={styles.overlay} pointerEvents="box-none">
           <View style={styles.topBar} pointerEvents="box-none">
-            <Pressable onPress={() => router.replace('/')} style={styles.floatButton} hitSlop={8}>
-              <Ionicons name="close" size={20} color={colors.text} />
-            </Pressable>
+            <View style={styles.topSide} pointerEvents="box-none">
+              <Pressable onPress={() => router.replace('/')} style={styles.floatButton} hitSlop={8}>
+                <Ionicons name="close" size={20} color={colors.text} />
+              </Pressable>
+            </View>
             <View style={styles.holePill}>
               <Text style={styles.holeTitle}>Hole {hole.number}</Text>
               <Text style={type.small}>
                 Par {hole.par} · SI {hole.strokeIndex}
               </Text>
             </View>
-            <View style={{ width: 40 }} />
+            <View style={[styles.topSide, { alignItems: 'flex-end' }]} pointerEvents="box-none">
+              <Pressable
+                onPress={refreshWeather}
+                disabled={weatherState === 'loading'}
+                style={({ pressed }) => [styles.weatherPill, pressed && { opacity: 0.85 }]}
+                hitSlop={8}
+                accessibilityLabel="Update weather"
+              >
+                {weatherState === 'loading' ? (
+                  <ActivityIndicator size="small" color={colors.muted} />
+                ) : (
+                  <Ionicons name="refresh" size={15} color={colors.muted} />
+                )}
+                <View>
+                  <Text style={styles.weatherMain}>
+                    {weatherState === 'failed' ? 'Try again' : !conditions ? '–' : conditions.windSpeed < 2 ? 'Calm' : `${Math.round(conditions.windSpeed)} km/h`}
+                  </Text>
+                  <Text style={styles.weatherSub}>
+                    {weatherState === 'failed' ? 'No signal' : conditions ? `${Math.round(conditions.temperature)}°C` : 'Weather'}
+                  </Text>
+                </View>
+              </Pressable>
+            </View>
           </View>
         </SafeAreaView>
+        {marker ? (
+          <Pressable onPress={() => setAim(null)} style={({ pressed }) => [styles.aimPill, pressed && { opacity: 0.85 }]} hitSlop={6}>
+            <Ionicons name="close" size={16} color={colors.text} />
+            <Text style={styles.aimText}>Back to flag</Text>
+          </Pressable>
+        ) : (
+          <View style={[styles.aimPill, styles.aimHint]} pointerEvents="none">
+            <Text style={styles.aimHintText}>Tap the map to measure</Text>
+          </View>
+        )}
         <Pressable
           onPress={update}
           disabled={updating}
@@ -119,7 +203,7 @@ function HoleView() {
               {metres}
               <Text style={styles.distanceUnit}> m</Text>
             </Text>
-            <Text style={type.small}>Middle of green</Text>
+            <Text style={type.small}>{marker ? 'To target' : 'Middle of green'}</Text>
           </View>
           <View style={styles.vline} />
           <Pressable style={{ flex: 1 }} onPress={() => setShowWhy((v) => !v)} hitSlop={8}>
@@ -134,18 +218,28 @@ function HoleView() {
           </Pressable>
         </View>
 
-        {showWhy && <PlaysLikeDetails pl={pl} metres={metres} conditions={conditions} shotBearing={bearing(player, target)} />}
+        {showWhy && <PlaysLikeDetails pl={pl} metres={metres} conditions={conditions} shotBearing={bearing(player, end)} />}
 
-        <View style={styles.clubCard}>
-          <Ionicons name="golf-outline" size={20} color={colors.muted} />
-          <Text style={styles.club} numberOfLines={1} adjustsFontSizeToFit>
-            {club ? club.name : 'Set up My Bag for a club'}
-          </Text>
-          {club && <Text style={type.small}>{club.distance} m</Text>}
+        <View style={styles.clubRow}>
+          <View style={styles.clubCard}>
+            <Ionicons name="golf-outline" size={20} color={colors.muted} />
+            <Text style={styles.club} numberOfLines={1} adjustsFontSizeToFit>
+              {club ? club.name : 'Set up My Bag'}
+            </Text>
+            {club && <Text style={type.small}>{club.distance} m</Text>}
+          </View>
+          <Pressable
+            onPress={() => setHazardsOpenOn(hazardsOpen ? null : r.hole)}
+            disabled={hazards.length === 0}
+            style={({ pressed }) => [styles.hazardTab, hazardsOpen && styles.hazardTabOpen, pressed && { opacity: 0.85 }]}
+          >
+            <Text style={[styles.hazardCount, hazardsOpen && { color: colors.onPrimary }]}>{hazards.length}</Text>
+            <Text style={[type.small, hazardsOpen && { color: '#C9C9CE' }]}>{hazards.length === 1 ? 'Hazard' : 'Hazards'}</Text>
+          </Pressable>
         </View>
 
-        {hazards.length > 0 && (
-          <View style={{ gap: 8 }}>
+        {hazardsOpen && (
+          <View style={styles.hazardList}>
             {hazards.map((h, i) => (
               <HazardRow key={i} note={h} />
             ))}
@@ -323,9 +417,17 @@ const shadow = {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  mapWrap: { height: '58%', backgroundColor: colors.surface },
+  mapWrap: { height: '68%', backgroundColor: colors.surface },
   overlay: { position: 'absolute', top: 0, left: 0, right: 0 },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingTop: 4 },
+  topSide: { flex: 1, alignItems: 'flex-start' },
+  weatherPill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 10, borderRadius: 20, backgroundColor: colors.bg, ...shadow },
+  weatherMain: { fontSize: 12, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
+  weatherSub: { fontSize: 11, color: colors.muted, fontVariant: ['tabular-nums'] },
+  aimPill: { position: 'absolute', left: 14, bottom: 34, flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.bg, ...shadow },
+  aimText: { fontSize: 14, fontWeight: '600', color: colors.text },
+  aimHint: { height: 30, bottom: 41, backgroundColor: 'rgba(10,10,11,0.55)', shadowOpacity: 0 },
+  aimHintText: { fontSize: 12, fontWeight: '500', color: '#FFFFFF' },
   floatButton: {
     width: 40,
     height: 40,
@@ -359,7 +461,12 @@ const styles = StyleSheet.create({
   distanceUnit: { fontSize: 22, fontWeight: '500', letterSpacing: 0, color: colors.muted },
   hazardRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  clubCard: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 14 },
+  clubRow: { flexDirection: 'row', gap: 10 },
+  clubCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: radius.md, paddingHorizontal: 16, paddingVertical: 14 },
+  hazardTab: { width: 76, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderRadius: radius.md },
+  hazardTabOpen: { backgroundColor: colors.primary },
+  hazardCount: { fontSize: 20, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
+  hazardList: { backgroundColor: colors.surface, borderRadius: radius.md, padding: 14, gap: 10 },
   club: { flex: 1, fontSize: 22, fontWeight: '700', letterSpacing: -0.4, color: colors.text },
   banner: { backgroundColor: colors.warnBg, borderRadius: radius.sm, padding: 12 },
   bannerText: { color: colors.warnText, fontSize: 14 },

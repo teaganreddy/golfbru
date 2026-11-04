@@ -58,5 +58,5 @@ export function hazardsAhead(player: LatLng, target: LatLng, hazards: Hazard[]):
     notes.push({ kind: h.kind, side, reach: Math.round(reach), carry: Math.round(carry) });
   }
 
-  return notes.sort((a, b) => a.reach - b.reach).slice(0, 3);
+  return notes.sort((a, b) => a.reach - b.reach);
 }

@@ -24,6 +24,7 @@ project changes, update the relevant section here in the same piece of work.
 - Code is on GitHub (private): `https://github.com/teaganreddy/golfbru`, branch `main`.
   Teagan pushes from their own Terminal with `git push`. The phone app only gets code changes
   after a push, a new cloud build and a re-install; Durbanville needs this the first time.
+  Target marker tried in Expo Go and feels right; not yet used on the course.
 - Social content made: 9 photo posts, 4 Reels, captions (`Social Media/`).
 - Not on the App Store; no paid Apple Developer account yet ($99/yr needed for that).
 
@@ -119,13 +120,23 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
   **Format** → **First tee** (Hole 1 or Hole 10) → Start round. "Continue round" if one is in progress.
 
 **Hole screen**
-- Satellite map (Apple Maps via react-native-maps) is 58% of the screen, rotated tee at
+- Satellite map (Apple Maps via react-native-maps) is 68% of the screen, rotated tee at
   bottom / green at top; outlines tee boxes, fairway, bunkers (sand), water (blue), green,
   line of play, "TEE" label, distance flag on the green, your blue dot + dashed line.
 - Under the map: **distance to middle of green | plays-like distance side by side**, then the
-  **club card**, then **hazard notes** ("Bunker left · 128 m reach · 139 m carry", up to 3,
-  only hazards ahead), then GPS status, live standings, score rows, big prev/next hole buttons.
-- Distances are to the **middle of the green** only, labelled as such.
+  **club card** beside a **Hazards tab** showing a count; tap it to open the list of all hazards
+  ahead ("Bunker left · 128 m reach · 139 m carry"), closed by default on each hole. Then GPS
+  status, live standings, score rows, big prev/next hole buttons. The hazard list stays
+  hidden so the screen stays clean.
+- Distances are to the **middle of the green** (labelled) unless a target is set.
+- **Target marker:** tap the map to drop a crosshair. While it's set, a touch layer covers the
+  map: dragging anywhere moves the crosshair (relative, so the finger doesn't hide it), a tap
+  jumps it, and the map can't pan or zoom until "Back to flag" (zoom first, then tap). The line bends
+  you → target → flag with a distance tag on each leg. Distance, plays like (wind along that
+  line, slope to the target's height), club and hazards all switch to the target ("To target").
+  "× Back to flag" clears it, as does changing hole. It uses no GPS: it measures from the last
+  fix, or the tee. Numbers update live during a drag; slope is added on release.
+- **Weather pill** (top right of map): wind + temperature; tap to refresh right away.
 - Plays-like breakdown is hidden; tap the plays-like number to expand details (wind, aim-off,
   temp/dew point/humidity, pressure, air density, each adjustment, update time).
 - Score rows: first tap on − or + fills par, then steps. Coloured score label pops in
@@ -137,7 +148,8 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
   reading until ≤6 m accuracy (max 10 s), then turns off.
 - A fix belongs to the hole it was taken on; changing hole falls back to that hole's tee
   until the next tap. More than 2 km from the green = "not at the course", use the tee.
-- Weather fetched at most every 15 min and only while the screen is open.
+- Weather fetched automatically at most every 15 min and only while the screen is open, or
+  when the weather pill is tapped (Open-Meteo itself only updates about every 15 min).
 
 **Plays like** (`src/lib/playsLike.ts`)
 - Shot direction = bearing from player to middle of green (on the tee, the hole's line).
