@@ -1,4 +1,5 @@
-import raw from './mowbray.json';
+import durbanville from './durbanville.json';
+import mowbray from './mowbray.json';
 
 export type LatLng = [number, number];
 
@@ -32,9 +33,11 @@ export type Course = {
   holes: Hole[];
 };
 
+type CourseData = Omit<Course, 'id' | 'area' | 'tees' | 'defaultTee'>;
+
 export const courses: Course[] = [
   {
-    ...(raw as Omit<Course, 'id' | 'area' | 'tees' | 'defaultTee'>),
+    ...(mowbray as CourseData),
     id: 'mowbray',
     area: 'Mowbray, CT',
     // "Re-Rate 1" figures from golfhandicapcalculator.co (Oct 2026); not yet checked against the club card.
@@ -45,6 +48,19 @@ export const courses: Course[] = [
       { id: 'red-ladies', name: 'Red (ladies)', colour: '#E5322D', rating: 73.1, slope: 124 },
     ],
     defaultTee: 'white',
+  },
+  {
+    ...(durbanville as CourseData),
+    id: 'durbanville',
+    area: 'Durbanville, CT',
+    // From 18birdies.com (Nov 2026), the only full set found; not yet checked against the club card.
+    tees: [
+      { id: 'white', name: 'White', colour: '#FFFFFF', rating: 73.1, slope: 123 },
+      { id: 'blue', name: 'Blue', colour: '#2F7DF6', rating: 69.4, slope: 128 },
+      { id: 'red', name: 'Red', colour: '#E5322D', rating: 66.6, slope: 117 },
+      { id: 'red-ladies', name: 'Red (ladies)', colour: '#E5322D', rating: 72.1, slope: 120 },
+    ],
+    defaultTee: 'blue',
   },
 ];
 

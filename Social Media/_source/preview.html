@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0">
+<iframe id="f" width="1080" height="1920" style="border:0"></iframe>
+<script>
+// preview.html#<reel>,<t> (reels.html) or #<file.html>,<t>: renders one frame for checking stills.
+const [r, t] = location.hash.slice(1).split(',');
+const f = document.getElementById('f');
+f.src = r.endsWith('.html') ? r : 'reels.html#' + r;
+f.onload = () => f.contentWindow.render(parseFloat(t));
+</script>

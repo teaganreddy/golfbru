@@ -1,0 +1,400 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="common.css" />
+<style>
+  .reel { display: none; }
+  .reel.show { display: block; }
+
+  /* Captions sit in the Reels safe zone: below the top bar, clear of the right-hand buttons. */
+  .caption {
+    position: absolute; left: 80px; right: 160px; top: 170px;
+    font-size: 72px; font-weight: 700; letter-spacing: -2.6px; line-height: 1.02;
+  }
+  .caption .muted { color: var(--muted); }
+  .stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+  .phone { left: 160px; top: 0; transform-origin: 50% 0; }
+
+  .chip {
+    position: absolute; background: #fff; border-radius: 34px; padding: 24px 30px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.14); display: flex; align-items: center; gap: 18px;
+    font-size: 34px; font-weight: 600; letter-spacing: -0.4px; white-space: nowrap;
+  }
+  .chip .ico { width: 54px; height: 54px; border-radius: 27px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .chip small { display: block; font-size: 22px; font-weight: 500; color: var(--muted); }
+
+  .tap {
+    position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 55px;
+    background: rgba(10, 10, 11, 0.16); border: 4px solid rgba(10, 10, 11, 0.35); pointer-events: none;
+  }
+
+  .endcard {
+    position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 46px; text-align: center;
+  }
+
+  /* score rows inside the phone */
+  .rows { margin-top: 26px; border: 2px solid var(--line); border-radius: 30px; padding: 0 26px; }
+  .row { display: flex; align-items: center; gap: 18px; height: 118px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row .name { font-size: 32px; font-weight: 600; }
+  .row .badges { display: flex; gap: 12px; align-items: center; margin-top: 8px; height: 40px; }
+  .badge { font-size: 22px; font-weight: 600; padding: 6px 16px; border-radius: 999px; }
+  .pts { font-size: 22px; font-weight: 600; color: var(--accent); }
+  .step { width: 70px; height: 70px; border-radius: 35px; background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 500; }
+  .score { font-size: 46px; font-weight: 700; min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
+  .standings { display: flex; align-items: center; gap: 16px; margin-top: 26px; font-size: 26px; font-weight: 600; }
+  .tag { background: var(--text); color: #fff; font-size: 20px; font-weight: 700; padding: 6px 14px; border-radius: 10px; }
+
+  /* scorecard screen */
+  .sc { position: absolute; inset: 0; background: #fff; padding: 140px 44px 0; }
+  .sc h1 { font-size: 60px; letter-spacing: -2px; }
+  .lb { margin-top: 30px; background: var(--surface); border-radius: 30px; padding: 10px 30px; }
+  .lb .r { display: flex; align-items: center; gap: 20px; height: 110px; }
+  .lb .r + .r { border-top: 1px solid var(--line); }
+  .lb .rank { width: 30px; font-size: 30px; font-weight: 700; color: var(--muted); }
+  .lb .nm { flex: 1; font-size: 34px; font-weight: 600; }
+  .lb .nm small { display: block; font-size: 22px; font-weight: 400; color: var(--muted); }
+  .lb .val { font-size: 50px; font-weight: 700; letter-spacing: -1px; }
+  .lb .val span { font-size: 24px; color: var(--muted); font-weight: 500; }
+  table { width: 100%; margin-top: 30px; border-collapse: collapse; font-size: 28px; }
+  td, th { text-align: center; height: 74px; border-bottom: 1px solid var(--line); }
+  th { font-size: 22px; color: var(--muted); font-weight: 600; }
+  td:first-child, th:first-child { text-align: left; font-weight: 600; }
+  .mk { display: inline-flex; width: 50px; height: 50px; align-items: center; justify-content: center; font-weight: 600; }
+  .mk.under { background: var(--accent); color: #fff; border-radius: 25px; }
+  .mk.over { border: 3px solid var(--text); border-radius: 8px; }
+</style>
+</head>
+<body>
+
+<section class="canvas reel" id="r1"><div class="stage"></div></section>
+<section class="canvas reel" id="r2"><div class="stage"></div></section>
+<section class="canvas reel" id="r3"><div class="stage"></div></section>
+
+<script src="holes.js"></script>
+<script src="common.js"></script>
+<script>
+// ---------- shared pieces ----------
+
+const icon = (d) =>
+  `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0a0a0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONS = {
+  wind: icon('<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/>'),
+  temp: icon('<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/>'),
+  drop: icon('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'),
+  hill: icon('<path d="M2 19l7-11 4 6 3-4 6 9z"/>'),
+};
+
+const PHONE_SCALE = 0.92;
+const PHONE_TOP = 400;
+
+/** Builds the GolfBru hole screen inside a phone frame and returns handles to animate. */
+function phone(stage, { sheet = 'distances' } = {}) {
+  const hole = HOLES[7];
+  const mapH = Math.round(1516 * 0.58);
+  const MAP_TOP = 200; // keeps the green clear of the hole pill
+  const art = holeSVG(hole, 716, mapH - MAP_TOP - 20, {
+    pad: 60, bg: '#e9f2eb', fairway: '#cfe7d5', tee: '#c4cfc6', sand: '#e8d39b', line: 'rgba(10,10,11,0.14)', zoom: 0.4,
+  });
+  const me = alongPath(hole.path, 142);
+  const [mx, my] = art.px(me);
+  const [gx, gy] = art.px(hole.green.middle);
+
+  const el = document.createElement('div');
+  el.className = 'phone';
+  el.innerHTML = `
+    <div class="screen">
+      <div class="island"></div>
+      <div class="app-map">
+        <div style="position:absolute;left:0;top:${MAP_TOP}px">${art.svg}</div>
+        <svg class="me" width="716" height="${mapH}" style="position:absolute;left:0;top:${MAP_TOP}px;overflow:visible">
+          <line x1="${mx}" y1="${my}" x2="${gx}" y2="${gy}" stroke="#2f7df6" stroke-width="5" stroke-dasharray="12 12"/>
+          <circle cx="${mx}" cy="${my}" r="18" fill="#2f7df6" stroke="#fff" stroke-width="6"/>
+        </svg>
+        <div class="float flag" style="left:${gx}px;top:${gy + MAP_TOP - 76}px;transform:translateX(-50%);padding:10px 22px;font-size:26px;font-weight:700;border-radius:30px">
+          <span style="color:#12a150">⚑</span> <span class="flagnum">142</span> m
+        </div>
+      </div>
+      <div class="float hole-pill"><b>Hole 7</b><span>Par 4 · SI 2</span></div>
+      <div class="gps-btn"><span class="gps-ico">◎</span><span class="gps-lbl">Update GPS</span></div>
+      <div class="app-sheet">
+        <div class="dist-row">
+          <div><div class="big num"><span class="d1">142</span><span class="unit"> m</span></div><div class="lbl">Middle of green</div></div>
+          <div class="vline"></div>
+          <div><div class="big num green"><span class="d2">142</span><span class="unit"> m</span></div><div class="lbl">Plays like ⓘ</div></div>
+        </div>
+        ${
+          sheet === 'distances'
+            ? `<div class="club-card"><span class="club">7 Iron</span><span class="sub clubsub">145 m</span></div>
+               <div class="hz"><i style="background:#d9a441"></i>Bunker left<span class="r">128 m reach · 139 m carry</span></div>
+               <div class="hz status" style="justify-content:flex-end;color:var(--muted);font-size:22px">Your position · ±4 m</div>`
+            : `<div class="standings"><span class="tag">Stableford</span><span class="stand">Jono 0 pts · Thabo 0 pts</span></div>
+               <div class="rows">
+                 ${['Jono', 'Thabo']
+                   .map(
+                     (n, i) => `<div class="row" data-p="${i}">
+                        <div style="flex:1"><div class="name">${n}</div><div class="badges"><span class="badge"></span><span class="pts"></span></div></div>
+                        <div class="step">−</div><div class="score">4</div><div class="step plus">+</div>
+                      </div>`,
+                   )
+                   .join('')}
+               </div>`
+        }
+      </div>
+    </div>`;
+  stage.appendChild(el);
+  const q = (s) => el.querySelector(s);
+  return {
+    el, q,
+    // centre of the GPS button and score steppers, in reel coordinates
+    at(selector) {
+      const r = q(selector).getBoundingClientRect();
+      const s = stage.getBoundingClientRect();
+      return [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top];
+    },
+  };
+}
+
+function caption(stage, html) {
+  const c = document.createElement('div');
+  c.className = 'caption';
+  c.innerHTML = html;
+  stage.appendChild(c);
+  return c;
+}
+
+function endcard(stage, line) {
+  const e = document.createElement('div');
+  e.className = 'endcard';
+  e.innerHTML = `
+    <img src="golfbru-flag-green-wordmark.svg" style="width:720px" />
+    <div class="subhead" style="font-size:46px">${line}</div>
+    <div class="kicker" style="font-size:30px;margin-top:40px">Testing now at King David Mowbray</div>`;
+  stage.appendChild(e);
+  return e;
+}
+
+function tapAt(stage) {
+  const t = document.createElement('div');
+  t.className = 'tap';
+  stage.appendChild(t);
+  return t;
+}
+
+function setTap(tap, [x, y], t, at) {
+  // A press: shrink in, then ripple out and fade.
+  const k = (t - at) / 0.5;
+  if (k < 0 || k > 1) return (tap.style.opacity = 0);
+  tap.style.left = x + 'px';
+  tap.style.top = y + 'px';
+  tap.style.opacity = k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7;
+  tap.style.transform = `scale(${k < 0.3 ? 1 - k : 0.7 + (k - 0.3) * 1.2})`;
+}
+
+const show = (el, o, y = 0, s = 1) => {
+  el.style.opacity = o;
+  el.style.transform = `translateY(${y}px) scale(${s})`;
+};
+const num = (a, b, k) => Math.round(a + (b - a) * clamp(k));
+
+// ---------- Reel 1: how plays-like works ----------
+
+function reel1(stage) {
+  const p = phone(stage);
+  const cap1 = caption(stage, 'The flag says 142.');
+  const cap2 = caption(stage, 'But how far does it <span class="green">play</span>?');
+  const cap3 = caption(stage, 'One number.<br /><span class="muted">The right club.</span>');
+  const chips = [
+    [ICONS.wind, '18 km/h', 'Wind, into you', 60, 620],
+    [ICONS.temp, '14°C', 'Cool, heavy air', 640, 740],
+    [ICONS.drop, '72%', 'Humidity · dew point 9°C', 60, 1000],
+    [ICONS.hill, '+3 m', 'Green is uphill', 640, 880],
+  ].map(([ico, big, small, x, y]) => {
+    const c = document.createElement('div');
+    c.className = 'chip';
+    c.style.left = x + 'px';
+    c.style.top = y + 'px';
+    c.innerHTML = `<div class="ico">${ico}</div><div>${big}<small>${small}</small></div>`;
+    stage.appendChild(c);
+    return c;
+  });
+  const end = endcard(stage, 'Your pocket caddie, bru.');
+
+  window.DURATION = 14;
+  window.render = (t) => {
+    const enter = between(t, 0.2, 1.4);
+    p.el.style.transform = `translateY(${PHONE_TOP + (1 - enter) * 500}px) scale(${PHONE_SCALE})`;
+    p.el.style.opacity = enter;
+
+    show(cap1, between(t, 0.3, 1.0) * (1 - between(t, 2.6, 3.0)), (1 - between(t, 0.3, 1.0)) * 30);
+    show(cap2, between(t, 3.0, 3.5) * (1 - between(t, 7.6, 8.0)), (1 - between(t, 3.0, 3.5)) * 30);
+    show(cap3, between(t, 8.1, 8.6) * (1 - between(t, 11.2, 11.6)), (1 - between(t, 8.1, 8.6)) * 30);
+
+    chips.forEach((c, i) => {
+      const a = 3.6 + i * 0.75;
+      const k = springy((t - a) / 0.6);
+      const out = between(t, 7.6, 8.0);
+      c.style.opacity = clamp((t - a) / 0.25) * (1 - out);
+      c.style.transform = `translateY(${(1 - k) * 60}px) scale(${0.85 + 0.15 * k})`;
+    });
+
+    // plays-like climbs as each factor lands, 142 -> 156
+    const steps = [142, 152, 154, 153, 156];
+    let v = 142;
+    for (let i = 0; i < 4; i++) v = num(v, steps[i + 1], (t - (3.8 + i * 0.75)) / 0.5);
+    p.q('.d2').textContent = v;
+
+    const swap = between(t, 8.3, 8.7);
+    p.q('.club').textContent = t < 8.5 ? '7 Iron' : '6 Iron';
+    p.q('.clubsub').textContent = t < 8.5 ? '145 m' : '155 m';
+    const pop = t > 8.5 ? springy((t - 8.5) / 0.6) : 1 - swap * 0.4;
+    p.q('.club-card').style.transform = `scale(${0.96 + 0.04 * pop})`;
+    p.q('.club-card').style.background = t > 8.5 && t < 10.5 ? '#e4f6ea' : '';
+
+    end.style.opacity = between(t, 11.4, 12.0);
+  };
+}
+
+// ---------- Reel 2: scoring and leaderboard ----------
+
+function reel2(stage) {
+  const p = phone(stage, { sheet: 'scores' });
+  const sc = document.createElement('div');
+  sc.className = 'sc';
+  sc.innerHTML = `
+    <h1>Scorecard</h1>
+    <div class="kicker" style="font-size:26px;margin-top:6px">King David Mowbray · Stableford</div>
+    <div class="lb">
+      <div class="r"><span class="rank">1</span><span class="nm">Jono<small>Thru 18 · hcp 14</small></span><span class="val">36<span> pts</span></span></div>
+      <div class="r"><span class="rank">2</span><span class="nm">Thabo<small>Thru 18 · hcp 9</small></span><span class="val">33<span> pts</span></span></div>
+    </div>
+    <table>
+      <tr><th>Hole</th><th>Par</th><th>J</th><th>T</th></tr>
+      <tr><td>5</td><td>4</td><td><span class="mk">4</span></td><td><span class="mk over">5</span></td></tr>
+      <tr><td>6</td><td>5</td><td><span class="mk over">6</span></td><td><span class="mk">5</span></td></tr>
+      <tr><td>7</td><td>4</td><td><span class="mk under">3</span></td><td><span class="mk">4</span></td></tr>
+      <tr><td>8</td><td>3</td><td><span class="mk">3</span></td><td><span class="mk">3</span></td></tr>
+    </table>`;
+  p.q('.screen').appendChild(sc);
+
+  const caps = [
+    [caption(stage, 'Tap in your score.'), 0.4, 4.6],
+    [caption(stage, 'Birdie? <span class="green">Called.</span>'), 4.8, 7.6],
+    [caption(stage, 'Live leaderboard.<br /><span class="muted">Stableford, Medal, Match play.</span>'), 7.8, 12.0],
+  ];
+  const tap = tapAt(stage);
+  const end = endcard(stage, 'Every round, sorted.');
+  const rows = [...p.el.querySelectorAll('.row')];
+
+  window.DURATION = 15;
+  window.render = (t) => {
+    const enter = between(t, 0.1, 1.2);
+    p.el.style.transform = `translateY(${PHONE_TOP + (1 - enter) * 500}px) scale(${PHONE_SCALE})`;
+    p.el.style.opacity = enter;
+    caps.forEach(([c, a, b]) => show(c, between(t, a, a + 0.5) * (1 - between(t, b - 0.4, b)), (1 - between(t, a, a + 0.5)) * 30));
+
+    // Jono: first tap fills par (4), then minus makes it a birdie 3. Thabo: par.
+    const taps = [
+      [rows[0].querySelector('.plus'), 1.8],
+      [rows[0].querySelector('.step'), 3.0],
+      [rows[1].querySelector('.plus'), 5.6],
+    ];
+    tap.style.opacity = 0;
+    taps.forEach(([node, at]) => {
+      if (t >= at && t <= at + 0.5) {
+        const r = node.getBoundingClientRect();
+        const s = stage.getBoundingClientRect();
+        setTap(tap, [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top], t, at);
+      }
+    });
+
+    const jono = t < 1.9 ? null : t < 3.1 ? 4 : 3;
+    const thabo = t < 5.7 ? null : 4;
+    [jono, thabo].forEach((s, i) => {
+      const row = rows[i];
+      row.querySelector('.score').textContent = s ?? 4;
+      row.querySelector('.score').style.color = s == null ? '#8a8a8f' : '#0a0a0b';
+      const badge = row.querySelector('.badge');
+      const pts = row.querySelector('.pts');
+      const since = i === 0 ? (t < 3.1 ? t - 1.9 : t - 3.1) : t - 5.7;
+      if (s == null) {
+        badge.style.opacity = 0;
+        pts.textContent = '';
+        return;
+      }
+      const birdie = s === 3;
+      badge.textContent = birdie ? 'Birdie' : 'Par';
+      badge.style.background = birdie ? '#e4f6ea' : '#f0f0f2';
+      badge.style.color = birdie ? '#0b7a3b' : '#3f3f46';
+      const k = springy(since / 0.5);
+      badge.style.opacity = clamp(since / 0.15);
+      badge.style.transform = `scale(${0.6 + 0.4 * k})`;
+      pts.textContent = `${birdie ? 4 : 3} pts`; // Jono gets a shot on SI 2
+    });
+    p.q('.stand').textContent = `Jono ${jono == null ? 0 : jono === 3 ? 4 : 3} pts · Thabo ${thabo == null ? 0 : 3} pts`;
+
+    // slide to the scorecard
+    const k = between(t, 8.0, 8.7);
+    sc.style.transform = `translateX(${(1 - k) * 100}%)`;
+
+    end.style.opacity = between(t, 12.2, 12.8);
+  };
+}
+
+// ---------- Reel 3: one-tap GPS ----------
+
+function reel3(stage) {
+  const p = phone(stage);
+  const caps = [
+    [caption(stage, 'No tracking.<br /><span class="muted">No dead battery.</span>'), 0.3, 3.4],
+    [caption(stage, 'One tap.<br /><span class="green">One accurate fix.</span>'), 3.6, 7.4],
+    [caption(stage, 'Then GPS switches off.'), 7.6, 10.6],
+  ];
+  const tap = tapAt(stage);
+  const end = endcard(stage, 'GPS when you tap. Not when you don’t.');
+  const meLayer = p.q('.me');
+
+  window.DURATION = 13;
+  window.render = (t) => {
+    const enter = between(t, 0.1, 1.2);
+    p.el.style.transform = `translateY(${PHONE_TOP + (1 - enter) * 500}px) scale(${PHONE_SCALE})`;
+    p.el.style.opacity = enter;
+    caps.forEach(([c, a, b]) => show(c, between(t, a, a + 0.5) * (1 - between(t, b - 0.4, b)), (1 - between(t, a, a + 0.5)) * 30));
+
+    const TAP = 4.2;
+    const FIX = 5.6;
+    tap.style.opacity = 0;
+    if (t >= TAP && t <= TAP + 0.5) setTap(tap, p.at('.gps-btn'), t, TAP);
+
+    const locating = t >= TAP + 0.15 && t < FIX;
+    p.q('.gps-lbl').textContent = locating ? 'Locating…' : 'Update GPS';
+    p.q('.gps-ico').style.display = 'inline-block';
+    p.q('.gps-ico').style.transform = locating ? `rotate(${(t - TAP) * 540}deg)` : '';
+
+    const k = between(t, FIX, FIX + 0.9);
+    const d1 = t < FIX ? 369 : num(369, 142, k);
+    p.q('.d1').textContent = d1;
+    p.q('.d2').textContent = t < FIX ? 381 : num(381, 156, k);
+    p.q('.flagnum').textContent = d1;
+    p.q('.club').textContent = t < FIX + 0.5 ? 'Driver' : '6 Iron';
+    p.q('.clubsub').textContent = t < FIX + 0.5 ? '235 m' : '155 m';
+    p.q('.status').textContent = t < FIX ? 'From the tee · tap Update GPS' : 'Your position · ±4 m';
+    meLayer.style.opacity = clamp((t - FIX) / 0.4);
+    meLayer.style.transform = `scale(${0.96 + 0.04 * springy((t - FIX) / 0.6)})`;
+    meLayer.style.transformOrigin = 'center';
+
+    end.style.opacity = between(t, 10.8, 11.4);
+  };
+}
+
+// ---------- boot ----------
+const n = location.hash.slice(1) || '1';
+const sec = document.getElementById('r' + n);
+sec.classList.add('show');
+({ 1: reel1, 2: reel2, 3: reel3 })[n](sec.querySelector('.stage'));
+window.render(0);
+</script>
+</body>
+</html>

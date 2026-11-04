@@ -15,8 +15,8 @@ import { colors, radius, type } from '@/theme';
 const MAX_PLAYERS = 4;
 
 export default function HomeScreen() {
-  const { ready, round, course, lastPlayers, startRound, profile, setProfile, handicap, teeChoice, setTeeChoice } = useStore();
-  const [courseId, setCourseId] = useState(courses[0].id);
+  const { ready, round, course, lastPlayers, lastCourseId, startRound, profile, setProfile, handicap, teeChoice, setTeeChoice } = useStore();
+  const [pickedCourse, setCourseId] = useState<string | null>(null);
   const [players, setPlayers] = useState<Player[] | null>(null);
   const [startHole, setStartHole] = useState(0);
   const [format, setFormat] = useState<Format>('stroke');
@@ -27,7 +27,9 @@ export default function HomeScreen() {
   const list = (players ?? lastPlayers).map((p, i) => (i === 0 ? { ...p, me: true } : p));
   const thru = round ? round.scores[0].filter((s) => s != null).length : 0;
 
-  const selected = getCourse(courseId);
+  // Starts on the course you last played.
+  const selected = getCourse(pickedCourse ?? lastCourseId ?? courses[0].id);
+  const courseId = selected.id;
   const par = selected.holes.reduce((s, h) => s + h.par, 0);
   const tee = getTee(selected, teeChoice[courseId]);
 

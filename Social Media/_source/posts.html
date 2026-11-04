@@ -1,0 +1,159 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="common.css" />
+<style>
+  .post { display: none; }
+  .post.show { display: block; }
+  .pad { position: absolute; left: 90px; right: 90px; }
+  .logo-tl { left: 90px; top: 80px; }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- 01 · intro -->
+<section class="canvas post" id="p1">
+  <div class="center" style="gap: 54px">
+    <img src="golfbru-flag-green-wordmark.svg" style="width: 760px" />
+    <div class="subhead" style="font-size: 46px">Your pocket caddie, bru.</div>
+  </div>
+  <div class="footer" style="justify-content: center; gap: 28px">
+    <span>Distances</span><span>·</span><span>Plays like</span><span>·</span><span>Scoring</span><span>·</span><span>Handicap</span>
+  </div>
+</section>
+
+<!-- 02 · plays like -->
+<section class="canvas post" id="p2">
+  <img class="logo logo-tl small" src="golfbru-flag-green-wordmark.svg" />
+  <div class="pad" style="top: 300px">
+    <div class="kicker">The flag says</div>
+    <div class="big" style="font-size: 300px">142<span class="unit" style="font-size: 90px"> m</span></div>
+    <div style="height: 70px"></div>
+    <div class="kicker">It plays like</div>
+    <div class="big green" style="font-size: 300px">156<span class="unit" style="font-size: 90px"> m</span></div>
+  </div>
+  <div class="pad subhead" style="bottom: 110px; font-size: 36px; color: var(--muted)">
+    Wind, temperature, humidity, air pressure and slope.<br />One number. The right club.
+  </div>
+</section>
+
+<!-- 03 · stop guessing -->
+<section class="canvas post" id="p3">
+  <img class="logo logo-tl small" src="golfbru-flag-green-wordmark.svg" />
+  <div class="pad" style="top: 260px">
+    <div class="headline">Stop guessing<br />your club.</div>
+  </div>
+  <div class="pad" style="top: 640px">
+    <div class="card" style="padding: 46px 52px; display: flex; align-items: center; gap: 30px">
+      <div style="flex: 1">
+        <div class="kicker" style="font-size: 28px">Plays like</div>
+        <div class="big green" style="font-size: 120px">156<span class="unit" style="font-size: 44px"> m</span></div>
+      </div>
+      <div style="width: 2px; align-self: stretch; background: var(--line)"></div>
+      <div style="flex: 1.1; padding-left: 10px">
+        <div class="kicker" style="font-size: 28px">Your club</div>
+        <div style="font-size: 76px; font-weight: 700; letter-spacing: -2px; margin-top: 10px">6 Iron</div>
+      </div>
+    </div>
+    <div class="subhead" style="margin-top: 46px; font-size: 34px; color: var(--muted)">
+      Built from your own distances in My Bag. Not someone else's.
+    </div>
+  </div>
+</section>
+
+<!-- 04 · hole art -->
+<section class="canvas post" id="p4">
+  <div id="hole4" style="position: absolute; left: 0; top: 150px"></div>
+  <img class="logo logo-tl small" src="golfbru-flag-green-wordmark.svg" />
+  <div class="pad" style="bottom: 120px">
+    <div class="kicker">King David Mowbray</div>
+    <div style="display: flex; align-items: baseline; gap: 34px; margin-top: 8px">
+      <div class="headline" style="font-size: 120px">Hole 4</div>
+      <div class="subhead" style="font-size: 44px; color: var(--muted)">Par 3 · 176 m</div>
+    </div>
+  </div>
+  <div style="position: absolute; right: 90px; top: 92px; font-size: 18px; color: #b5b5ba">Map data © OpenStreetMap</div>
+</section>
+
+<!-- 05 · birdie -->
+<section class="canvas post" id="p5">
+  <img class="logo logo-tl small" src="golfbru-flag-green-wordmark.svg" />
+  <div class="center" style="gap: 26px; top: -40px">
+    <div class="pill" style="background: #f0f0f2; color: #3f3f46; opacity: 0.35; transform: scale(0.85)">Par</div>
+    <div class="pill" style="background: var(--accent-soft); color: #0b7a3b; font-size: 96px; padding: 30px 70px; gap: 0">Birdie</div>
+    <div class="pill" style="background: #fff0e0; color: #b54708; opacity: 0.35; transform: scale(0.85)">Bogey</div>
+    <div class="pill" style="background: #fde8e8; color: #c0262d; opacity: 0.18; transform: scale(0.72)">Double bogey</div>
+  </div>
+  <div class="pad subhead" style="bottom: 110px; text-align: center; font-size: 38px; color: var(--muted)">
+    Every score, called out. Stroke, Medal, Stableford or Match play.
+  </div>
+</section>
+
+<!-- 06 · handicap -->
+<section class="canvas post" id="p6">
+  <img class="logo logo-tl small" src="golfbru-flag-green-wordmark.svg" />
+  <div class="pad" style="top: 300px">
+    <div class="kicker">Handicap index</div>
+    <div class="big" style="font-size: 340px; margin-top: 10px">12.6</div>
+    <div style="display: flex; gap: 14px; margin-top: 50px">
+      <span class="pill" style="background: var(--accent-soft); color: #0b7a3b; font-size: 28px">Best 8 of 20</span>
+      <span class="pill" style="background: var(--surface); color: var(--text); font-size: 28px">Updates every round</span>
+    </div>
+  </div>
+  <div class="pad subhead" style="bottom: 110px; font-size: 36px; color: var(--muted)">
+    Worked out the World Handicap System way. From your real rounds, at any course in SA.
+  </div>
+</section>
+
+<!-- 07 · battery -->
+<section class="canvas post" id="p7">
+  <img class="logo logo-tl small" src="golfbru-flag-green-wordmark.svg" />
+  <div class="pad" style="top: 260px">
+    <div class="headline">GPS when<br />you tap.<br /><span style="color: var(--muted)">Not when<br />you don't.</span></div>
+  </div>
+  <div class="pad" style="bottom: 120px; display: flex; align-items: center; justify-content: space-between">
+    <div style="background: var(--text); color: #fff; border-radius: 60px; padding: 30px 46px; font-size: 40px; font-weight: 600; display: flex; gap: 18px; align-items: center">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4" fill="#fff"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+      Update GPS
+    </div>
+    <div class="subhead" style="font-size: 32px; color: var(--muted); text-align: right">No tracking.<br />Your battery lasts the round.</div>
+  </div>
+</section>
+
+<!-- 08 · engagement: driver or 3 wood -->
+<section class="canvas post" id="p8">
+  <img class="logo logo-tl small" src="golfbru-flag-green-wordmark.svg" />
+  <div class="pad" style="top: 300px">
+    <div class="kicker">Par 4 · 330 m · narrow fairway</div>
+    <div class="headline" style="margin-top: 30px">Driver<br />or 3 wood?</div>
+  </div>
+  <div class="pad" style="bottom: 120px; display: flex; gap: 22px">
+    <div class="card" style="flex: 1; padding: 40px; font-size: 44px; font-weight: 700">A · Driver</div>
+    <div class="card" style="flex: 1; padding: 40px; font-size: 44px; font-weight: 700">B · 3 wood</div>
+  </div>
+  <div class="pad subhead" style="bottom: 300px; font-size: 34px; color: var(--muted)">Comment A or B 👇</div>
+</section>
+
+<!-- 09 · engagement: how far is it -->
+<section class="canvas post" id="p9">
+  <div class="center" style="gap: 40px; padding: 0 90px">
+    <div class="big" style="font-size: 420px; line-height: 0.8">?</div>
+    <div class="headline" style="font-size: 84px; letter-spacing: -3px">Tag the mate who always asks<br />“how far is it?”</div>
+  </div>
+  <div class="footer" style="justify-content: center">
+    <img src="golfbru-flag-green-wordmark.svg" style="height: 44px" />
+  </div>
+</section>
+
+<script src="holes.js"></script>
+<script src="common.js"></script>
+<script>
+  const id = 'p' + (location.hash.slice(1) || '1');
+  document.getElementById(id).classList.add('show');
+  const h4 = holeSVG(HOLES[4], 1080, 900, { pad: 60, line: 'rgba(10,10,11,0.16)' });
+  document.getElementById('hole4').innerHTML = h4.svg;
+</script>
+</body>
+</html>

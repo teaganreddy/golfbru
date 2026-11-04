@@ -3,11 +3,30 @@
 #   curl -A golf-app https://overpass-api.de/api/interpreter --data-urlencode \
 #     'data=[out:json];rel(1067677);map_to_area->.a;(nwr["golf"~"hole|green|bunker|water_hazard|lateral_water_hazard|tee|pin|fairway"](area.a);nwr["natural"="water"](area.a););out geom;' > geom.json
 #   python3 scripts/build-course.py geom.json src/data/mowbray.json
+#
+# Also accepts the raw OSM API format (when Overpass is busy), plus an optional course name:
+#   curl -A golf-app 'https://api.openstreetmap.org/api/0.6/map.json?bbox=W,S,E,N' > map.json
+#   python3 scripts/build-course.py map.json src/data/durbanville.json 'Durbanville Golf Club'
 
 import json, math, sys, urllib.request
 
 src, out = sys.argv[1], sys.argv[2]
 els = json.load(open(src))['elements']
+name = sys.argv[3] if len(sys.argv) > 3 else 'King David Mowbray Golf Club'
+
+# Raw OSM API data has no inline geometry: resolve node refs into the Overpass 'out geom' shape.
+if not any('geometry' in e for e in els):
+    nodes = {e['id']: e for e in els if e['type'] == 'node'}
+    ways = {e['id']: e for e in els if e['type'] == 'way'}
+    geom = lambda w: [{'lat': nodes[n]['lat'], 'lon': nodes[n]['lon']} for n in w['nodes'] if n in nodes]
+    for e in els:
+        if e['type'] == 'way':
+            e['geometry'] = geom(e)
+        elif e['type'] == 'relation':
+            for mem in e['members']:
+                if mem['type'] == 'way' and mem['ref'] in ways:
+                    mem['geometry'] = geom(ways[mem['ref']])
+    els = [e for e in els if e.get('tags')]
 
 def m(a, b):
     R = 6371000
@@ -71,7 +90,7 @@ hole_lines = {int(h['tags']['ref']): [(p['lat'], p['lon']) for p in h['geometry'
 def nearest_hole(pt):
     return min(hole_lines, key=lambda k: seg_dist(pt, hole_lines[k]))
 
-course = {'name': 'King David Mowbray Golf Club', 'source': 'OpenStreetMap contributors (ODbL)', 'holes': []}
+course = {'name': name, 'source': 'OpenStreetMap contributors (ODbL)', 'holes': []}
 for h in sorted(holes, key=lambda h: int(h['tags']['ref'])):
     line = [(p['lat'], p['lon']) for p in h['geometry']]
     end = line[-1]

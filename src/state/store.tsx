@@ -33,6 +33,7 @@ type Store = {
   bag: Club[];
   setBag: (bag: Club[]) => void;
   lastPlayers: Player[];
+  lastCourseId: string | null;
   profile: Profile;
   setProfile: (patch: Partial<Omit<Profile, 'rounds'>>) => void;
   addHistory: (r: HistoryRound) => void;
@@ -59,12 +60,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [bag, setBag] = useState<Club[]>(DEFAULT_BAG);
   const [lastPlayers, setLastPlayers] = useState<Player[]>([{ name: '', handicap: null, me: true }]);
   const [profile, setProfileState] = useState<Profile>({ name: '', photoUri: null, rounds: [] });
+  const [lastCourseId, setLastCourseId] = useState<string | null>(null);
   const [teeChoice, setTeeChoices] = useState<Record<string, string>>({});
   const [round, setRound] = useState<Round | null>(null);
 
   useEffect(() => {
-    AsyncStorage.multiGet(['bag', 'round', 'players', 'profile', 'teeChoice'])
-      .then(([[, b], [, r], [, p], [, pr], [, t]]) => {
+    AsyncStorage.multiGet(['bag', 'round', 'players', 'profile', 'teeChoice', 'lastCourse'])
+      .then(([[, b], [, r], [, p], [, pr], [, t], [, lc]]) => {
         if (b) setBag(JSON.parse(b));
         // Rounds saved by older versions have no players list; drop them.
         const saved = r ? JSON.parse(r) : null;
@@ -72,6 +74,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (p) setLastPlayers(JSON.parse(p));
         if (pr) setProfileState(JSON.parse(pr));
         if (t) setTeeChoices(JSON.parse(t));
+        if (lc) setLastCourseId(JSON.parse(lc));
       })
       .finally(() => setReady(true));
   }, []);
@@ -85,6 +88,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => persist('players', lastPlayers), [lastPlayers, ready]);
   useEffect(() => persist('profile', profile), [profile, ready]);
   useEffect(() => persist('teeChoice', teeChoice), [teeChoice, ready]);
+  useEffect(() => persist('lastCourse', lastCourseId), [lastCourseId, ready]);
   /* eslint-enable react-hooks/exhaustive-deps */
 
   const course = getCourse(round?.courseId ?? '');
@@ -127,6 +131,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     bag,
     setBag,
     lastPlayers,
+    lastCourseId,
     profile,
     setProfile: (patch) => setProfileState((p) => ({ ...p, ...patch })),
     addHistory: (h) => setProfileState((p) => ({ ...p, rounds: [...p.rounds, h] })),
@@ -139,6 +144,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     order: playOrder(course, round?.startHole ?? 0),
     startRound: (courseId, players, startHole, format) => {
       setLastPlayers(players);
+      setLastCourseId(courseId);
       const holes = getCourse(courseId).holes.length;
       setRound({
         courseId,
