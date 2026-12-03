@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { KEYBOARD_BAR_HEIGHT } from '@/components/KeyboardBar';
 import { Segmented } from '@/components/Segmented';
-import { courses, getCourse, getTee } from '@/data/course';
+import { courses, getCourse, getTee, PROVINCES } from '@/data/course';
 import { courseHandicap, formatIndex } from '@/lib/handicap';
 import { FORMATS, type Format } from '@/lib/scoring';
 import { useStore, type Player } from '@/state/store';
@@ -17,6 +17,7 @@ const MAX_PLAYERS = 4;
 export default function HomeScreen() {
   const { ready, round, course, lastPlayers, lastCourseId, startRound, profile, setProfile, handicap, teeChoice, setTeeChoice } = useStore();
   const [pickedCourse, setCourseId] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
   const [players, setPlayers] = useState<Player[] | null>(null);
   const [startHole, setStartHole] = useState(0);
   const [format, setFormat] = useState<Format>('stroke');
@@ -106,30 +107,46 @@ export default function HomeScreen() {
           )}
 
           <Section label="Course">
-            {courses.map((c) => (
-              <Pressable
-                key={c.id}
-                onPress={() => setCourseId(c.id)}
-                style={styles.courseRow}
-              >
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={styles.rowTitle}>{c.name}</Text>
-                  <Text style={type.small}>
-                    {c.area} · Par {c.holes.reduce((s, h) => s + h.par, 0)}
-                  </Text>
-                  {courseId === c.id && (
-                    <Text style={type.small}>
-                      {tee.name} tees · Rating {tee.rating.toFixed(1)} · Slope {tee.slope}
-                    </Text>
-                  )}
+            <Pressable onPress={() => setPicking(!picking)} style={styles.courseRow}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.rowTitle}>{selected.name}</Text>
+                <Text style={type.small}>
+                  {selected.area} · Par {par}
+                </Text>
+                <Text style={type.small}>
+                  {tee.name} tees · Rating {tee.rating.toFixed(1)} · Slope {tee.slope}
+                </Text>
+              </View>
+              <Text style={styles.change}>{picking ? 'Done' : 'Change'}</Text>
+            </Pressable>
+            {picking &&
+              PROVINCES.map((prov) => (
+                <View key={prov} style={{ gap: 6 }}>
+                  <Text style={[type.small, styles.province]}>{prov}</Text>
+                  <View style={styles.group}>
+                    {courses
+                      .filter((c) => c.province === prov)
+                      .map((c, i) => (
+                        <Pressable
+                          key={c.id}
+                          onPress={() => {
+                            setCourseId(c.id);
+                            setPicking(false);
+                          }}
+                          style={[styles.pickRow, i > 0 && styles.divider]}
+                        >
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.pickName}>{c.name}</Text>
+                            <Text style={type.small}>
+                              {c.area} · Par {c.holes.reduce((s, h) => s + h.par, 0)}
+                            </Text>
+                          </View>
+                          {c.id === courseId && <Ionicons name="checkmark" size={20} color={colors.accent} />}
+                        </Pressable>
+                      ))}
+                  </View>
                 </View>
-                <Ionicons
-                  name={courseId === c.id ? 'checkmark-circle' : 'ellipse-outline'}
-                  size={22}
-                  color={courseId === c.id ? colors.text : colors.line}
-                />
-              </Pressable>
-            ))}
+              ))}
           </Section>
 
           <Section label="Tees">
@@ -280,6 +297,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   rowTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
+  change: { fontSize: 15, fontWeight: '600', color: colors.accent },
+  province: { marginTop: 4 },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
+  pickName: { fontSize: 15, fontWeight: '500', color: colors.text },
   teeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   teeOption: {
     width: '48.5%',

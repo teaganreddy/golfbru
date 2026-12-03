@@ -44,14 +44,17 @@ def rings(e):
     return []
 
 def centroid(ring):
-    # planar polygon centroid, fine at green scale
+    # planar polygon centroid, fine at green scale. Work relative to the first point: with raw
+    # lat/lon the cross products cancel badly and the "middle" drifts up to ~20 m off the green.
+    oy, ox = ring[0]
     a = cx = cy = 0
     for (y0, x0), (y1, x1) in zip(ring, ring[1:] + ring[:1]):
+        y0 -= oy; y1 -= oy; x0 -= ox; x1 -= ox
         c = x0*y1 - x1*y0
         a += c; cx += (x0+x1)*c; cy += (y0+y1)*c
     if abs(a) < 1e-14:
         return (sum(p[0] for p in ring)/len(ring), sum(p[1] for p in ring)/len(ring))
-    return (cy/(3*a), cx/(3*a))
+    return (cy/(3*a) + oy, cx/(3*a) + ox)
 
 def seg_dist(p, line):
     # approximate min distance from point to polyline (metres) via local projection
@@ -110,7 +113,7 @@ for h in sorted(holes, key=lambda h: int(h['tags']['ref'])):
     course['holes'].append({
         'number': ref,
         'par': int(h['tags']['par']),
-        'strokeIndex': int(h['tags']['handicap']),
+        'strokeIndex': int(''.join(c for c in h['tags']['handicap'] if c.isdigit())),  # tolerate typos like '12='
         'tee': r6(line[0]),
         'green': {'middle': r6(mid), 'polygon': [r6(p) for p in gring]},
         'hazards': hz,

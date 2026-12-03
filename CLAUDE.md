@@ -3,8 +3,8 @@
 GolfBru ("your pocket caddie, bru") is an iPhone golf app: GPS distances to the green, a
 "plays like" distance adjusted for live weather and slope, club suggestions from your own
 bag, multi-player scoring (stroke, medal, Stableford, match play) and a World Handicap
-System handicap. Two courses are playable so far, both in Cape Town: **King David Mowbray**
-and **Durbanville Golf Club**.
+System handicap. 18 courses are playable (Western Cape, Gauteng, KZN), starting with
+**King David Mowbray** and **Durbanville Golf Club** in Cape Town.
 
 Owner: Teagan Reddy (South Africa, plays at King David Mowbray). Not a developer by trade;
 explain steps plainly, give exact terminal commands one per block, keep answers short.
@@ -17,13 +17,25 @@ project changes, update the relevant section here in the same piece of work.
 
 ---
 
-## Status (last updated 4 Nov 2026)
+## Status (last updated 3 Dec 2026)
 
+- **Committed 3 Dec 2026, not pushed yet:** all 16 new courses, province picker,
+  OSM credit, centroid fix, `website/`, check script, `PROMPT.md`. Commit/push only when
+  Teagan asks.
+- **Added 3 Dec 2026:** Zimbali, Durban CC Championship, Windsor Park and Bluff. Not yet on the
+  phone (needs push + cloud build + re-install). Small OSM tidy-ups still open: Zimbali holes 2
+  and 18 lines start ~30–40 m short of the yellow tee; Bluff holes 8 (129 m vs 170) and 11
+  (458 m vs 405) differ from the card; Durban CC hole 11 still carries hole 10's `dist:*` tags.
+- **Royal Durban's built-in ratings (Hole19) differ from GolfRSA's sheet** (Yellow 72.5/131,
+  White 71.6/128, Blue 68.9/121, Pink ladies 73.0/131); not changed yet.
+- **Reminder:** host `website/` (Netlify Drop or a separate public GitHub repo) so the App
+  Store has support + privacy URLs. Teagan asked to be reminded (first due 30 Nov).
 - App runs on Teagan's iPhone as a real app (sideloaded, see "Getting it on the phone").
   First on-course test at Mowbray is next; expect fixes to map zoom, hazards and distances.
 - Code is on GitHub (private): `https://github.com/teaganreddy/golfbru`, branch `main`.
   Teagan pushes from their own Terminal with `git push`. The phone app only gets code changes
-  after a push, a new cloud build and a re-install; Durbanville needs this the first time.
+  after a push, a new cloud build and a re-install; Durbanville and the 12 courses added on
+  9 Nov need this the first time.
   Target marker tried in Expo Go and feels right; not yet used on the course.
 - Social content made: 9 photo posts, 4 Reels, captions (`Social Media/`).
 - Not on the App Store; no paid Apple Developer account yet ($99/yr needed for that).
@@ -77,7 +89,7 @@ src/app/(tabs)/profile.tsx   Name, photo, handicap index, round history
 src/app/add-round.tsx        Modal: log a past round (SA course search)
 src/components/              HoleMap, KeyboardBar, ScoreBadge, Segmented
 src/data/course.ts           Course/Hole/Tee types, playable courses + tee ratings, helpers
-src/data/mowbray.json, durbanville.json   Course geometry from OpenStreetMap (scripts/build-course.py)
+src/data/<course>.json       Course geometry from OpenStreetMap (scripts/build-course.py), one per course
 src/data/za-courses.json     268 SA course names by province (scripts/build-za-courses.py)
 src/hooks/useOnDemandLocation.ts   One accurate GPS fix per tap
 src/lib/geo.ts               distance, bearing, hazards ahead
@@ -87,6 +99,9 @@ src/lib/handicap.ts          WHS differentials, index, course handicap, net doub
 src/lib/weather.ts           Open-Meteo current conditions + elevation (cached)
 src/state/store.tsx          All app state + AsyncStorage persistence
 src/theme.ts                 Colours, radii, type scale
+website/                     Support page (index.html) + privacy policy (privacy.html) for the App Store
+scripts/check-osm-course.py  Checks a course being mapped on OpenStreetMap (holes, greens, tees) + PNG
+PROMPT.md                    Starter prompt for a fresh Claude chat
 ```
 
 Tabs (during a round): Hole · Scorecard · My Bag · Profile. Home is outside the tabs.
@@ -95,8 +110,16 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 ## Product decisions (what the user asked for)
 
 **Course**
-- Playable: King David Mowbray and Durbanville Golf Club only. Add others only when Teagan asks.
-  Home starts on the course you last played.
+- Playable (18), each with `province` for grouping on Home:
+  - Western Cape: King David Mowbray, Durbanville, Rondebosch, Bellville, Parow, Stellenbosch GC,
+    De Zalze.
+  - Gauteng: Reading CC (Alberton), Royal Oak CC and State Mines CC (both Brakpan; State Mines
+    is unnamed on the map, way 26711803, matched by location to Hole19).
+  - KZN: Royal Durban, Durban CC Beachwood course, Mount Edgecombe The Lakes, Umkomaas, and
+    (3 Dec 2026) Zimbali, Durban CC Championship (`dcc-championship`), Windsor Park, Bluff
+    National Park. Durban CC and Windsor Park share a bounding box with Beachwood: their data
+    was filtered to golf features inside each course outline (way 25744060 / 25744061) first.
+  Add others only when Teagan asks. Home starts on the course you last played.
 - Course data from OpenStreetMap: 18 holes with par + stroke index, greens, tees, fairways,
   bunkers, water, hole lines. Green elevations from Open-Meteo. Credit
   "© OpenStreetMap contributors (ODbL)". Mowbray is relation 1067677 ("Mowbray Golf Club");
@@ -104,9 +127,26 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 - To add a course: check it has 18 `golf=hole` ways with par + handicap tags, run
   `scripts/build-course.py` (usage in its header; takes Overpass or raw OSM API data, use the
   API when Overpass is busy), add an entry with tees to `courses` in `src/data/course.ts`,
-  then draw all 18 holes to check them.
-- Tees and ratings are built in (no manual rating entry on Home). **Neither set is checked
-  against a club card, and websites disagree; ask Teagan to confirm from the scorecards.**
+  then draw all 18 holes to check them. Check: hole numbers and stroke indexes 1–18 once each,
+  par and total length against the card, every green middle inside its green, no two holes
+  sharing a green. Neighbouring courses (Rondebosch/Mowbray) share a bounding box: drop the
+  other course's holes first. Overpass area queries fail for unnamed courses; use the OSM API
+  with the course's Nominatim bounding box instead.
+- The green "middle" is the polygon centroid. Before 9 Nov 2026 the build script's centroid
+  maths lost precision and put middles up to ~18 m off (Mowbray up to 11 m, Durbanville 8 m);
+  fixed in the script and all course files were recalculated.
+- Tees and ratings are built in (no manual rating entry on Home). **None are checked against a
+  club card, and websites disagree; ask Teagan to confirm from the scorecards.**
+  - The 12 courses added 9 Nov use Hole19's course pages (hole19golf.com/courses/<slug>), which
+    match the Mowbray figures exactly. Men's tees plus "Red (ladies)"; White is the default.
+    Hole19 gives Durbanville slightly different numbers (White 71.7/128, Blue 69.4/124,
+    Red 66.7/112, Red ladies 72.0/123); not changed yet.
+  - KZN courses added 3 Dec: Zimbali from the club's official card (men's tees + Red ladies);
+    Durban CC Championship, Windsor Park and Bluff from GolfRSA's course rating sheet
+    (golfrsa.com/wp-content/uploads/2018/06/Copy-of-Course-Ratings-Sheet1.pdf, Jan 2021).
+    Bluff has no Yellow rating there, so it has White/Blue/Red/Red ladies only. Par, stroke
+    index and lengths were checked against scorecards Teagan sent (GolfPass-style cards).
+    GolfRSA's sheet is the best source found for SA ratings; prefer it over Hole19/18birdies.
   - Mowbray ("Re-Rate 1", golfhandicapcalculator.co): Yellow 71.7/124, White 70.0/121 (default),
     Red 67.3/116, Red (ladies) 73.1/124.
   - Durbanville (18birdies.com, the only full set found): White 73.1/123, Blue 69.4/128
@@ -115,7 +155,7 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 
 **Home screen (before a round)**
 - GolfBru wordmark top-left; bag + profile buttons top-right; "Howzit, <name> · Handicap x".
-- Pick course → **Tees** (own section, 2×2 grid with colour dot + rating/slope) →
+- Pick course (shows the chosen course; "Change" opens all courses grouped by province) → **Tees** (own section, 2×2 grid with colour dot + rating/slope) →
   **Players** (1–4; player 1 is always you, named from your profile, handicap auto-filled
   as course handicap from your index; others get name + optional handicap) →
   **Format** → **First tee** (Hole 1 or Hole 10) → Start round. "Continue round" if one is in progress.
@@ -137,6 +177,8 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
   line, slope to the target's height), club and hazards all switch to the target ("To target").
   "× Back to flag" clears it, as does changing hole. It uses no GPS: it measures from the last
   fix, or the tee. Numbers update live during a drag; slope is added on release.
+- **Map credit** bottom-right of the map: "Course data © OpenStreetMap contributors" (ODbL
+  requires it); tapping opens openstreetmap.org/copyright.
 - **Weather pill** (top right of map): wind + temperature; tap to refresh right away.
 - Plays-like breakdown is hidden; tap the plays-like number to expand details (wind, aim-off,
   temp/dew point/humidity, pressure, air density, each adjustment, update time).
@@ -232,6 +274,65 @@ Minimal, white, modern, "not Claude-generated". Light theme only.
   buttons), phone screens are faithful recreations of the app (vector holes, not satellite
   images), no unverified claims (e.g. no battery % numbers; say "Testing now at King David
   Mowbray", not an App Store date), credit "Map data © OpenStreetMap" on hole art.
+
+## Courses we could make playable (OpenStreetMap survey, 9 Nov 2026)
+
+Counts came from matching holes to the nearest course, so neighbours can borrow holes: check
+every hole when adding one. Each still needs tee ratings confirmed from its scorecard.
+
+- **Added 9 Nov 2026:** the 12 listed under "Course" above.
+- **Looked ready but the map data is wrong (not added):**
+  - Milnerton: hole 17's green isn't mapped (its line ends 78 m short of the nearest green, which
+    is hole 1's), and hole 6 is par 4 on the map but par 5 on Hole19.
+  - Malmesbury (relation 8259804): stroke index 9 used twice and 2 missing, and the pars don't
+    line up with the 18birdies card. Needs the club scorecard to fix on OpenStreetMap.
+- **Missing stroke indexes (quick with a scorecard):** Steenberg, Erinvale, Hazendal,
+  Kuilsrivier, Somerset West; Glenvista, Eagle Canyon; Amanzimtoti, Port Shepstone,
+  Mount Edgecombe The Woods.
+- **Holes but missing greens:** Wellington, Clanwilliam, Greenways, Kingswood.
+- **Too few holes mapped:** Fancourt (both), George, Metropolitan, Strand, Worcester, Plett,
+  Knysna; Royal Johannesburg & Kensington, Huddle Park, CC Johannesburg, Silver Lakes, Kimiad;
+  Maidstone. (Durban CC main course and Windsor Park turned out complete; added 3 Dec.)
+- **Bluff National Park:** Teagan completed the mapping on 3 Dec (14th green was tagged as a
+  tee; fixed). Added 3 Dec.
+- **Zimbali Country Club (Teagan mapped it on OSM as user "GolfBru", 2–3 Dec 2026):**
+  all 18 holes checked and added to the app on 3 Dec.
+  Check with `scripts/check-osm-course.py` (bbox in its header), then look at the PNG: each
+  hole line should run tee → its own green, with tees, fairway and bunkers beside it.
+  Club scorecard (from Teagan's PDF, official):
+  - Par: 4 4 5 4 3 5 4 4 3 | 4 3 5 4 3 4 4 5 4 = 72. Stroke index: 6 18 14 2 16 8 4 10 12 |
+    7 13 5 9 17 1 11 15 3.
+  - Yellow (m): 381 329 478 409 191 456 361 370 219 | 369 191 526 377 159 397 370 441 443 = 6467.
+  - Ratings (rating/slope): Yellow 75.0/130, White 72.2/129, Blue 69.4/129, Red 67.5/117;
+    ladies Yellow 82.4/155, White 79.3/145, Blue 76.0/136, Red 73.4/127.
+- **Mapping on OpenStreetMap (how it went with Zimbali):**
+  - Teagan edits in the iD editor (openstreetmap.org → Edit) as "GolfBru"; Teagan always
+    reviews and clicks Save. Claude never saves or uploads, and never types the password.
+  - Claude in Chrome can draw greens, bunkers and hole lines while Teagan watches; Teagan
+    knows where the tees are. Alt-click stops a point snapping to nearby features. Don't move
+    the map while Claude draws (clicks land in the wrong place); re-screenshot before each click.
+  - New OSM accounts are rate-limited on uploads ("Upload has been blocked due to rate
+    limiting"): wait about an hour with the tab open, then Save again.
+  - Tags: hole line `golf=hole` + `ref`, `par`, `handicap` (stroke index), drawn tee → green;
+    areas `golf=green`, `golf=tee`, `golf=fairway`, `golf=bunker`, `natural=water`.
+- **Not mapped at all:** Zimbali Lakes and Prince's Grant (KZN), among
+  many others. Options: map them on OpenStreetMap, or build an in-app "map a course" mode.
+
+## App Store launch (prep started 29 Nov 2026)
+
+- Support + privacy pages are in `website/` (plain HTML + `style.css`, matching the app's
+  design). Support email: golfbru123@gmail.com.
+  Not hosted yet; Apple needs public URLs (GitHub Pages needs a public repo or paid plan, so
+  a separate public repo or Netlify Drop are the free options).
+- Privacy policy facts (keep true if the app changes): no accounts, no analytics/ads; all data
+  in AsyncStorage on the phone; location "While Using" only, on tap; location is never saved.
+  Sent off the phone: tee coordinates (weather) and your position / tapped target (elevation)
+  to Open-Meteo; Apple Maps loads tiles. App Store privacy label: "Data Not Collected" (Open-
+  Meteo only serves the request in real time).
+- Still to do before launch: paid Apple account, Open-Meteo commercial plan if GolfBru earns
+  money, tee ratings from club cards/GolfRSA (not Hole19/18birdies), call the handicap an
+  estimate in the app, store listing + screenshots, Mowbray on-course test, onboarding,
+  offline check, edit finished rounds, 9-hole rounds, crash reporting.
 
 ## Ideas parked for later
 

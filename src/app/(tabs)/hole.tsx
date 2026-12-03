@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HoleMap } from '@/components/HoleMap';
@@ -190,6 +190,15 @@ function HoleView() {
         >
           {updating ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <Ionicons name="locate" size={18} color={colors.onPrimary} />}
           <Text style={styles.gpsText}>{updating ? 'Locating…' : 'Update GPS'}</Text>
+        </Pressable>
+        {/* Required by the OpenStreetMap licence (ODbL): the hole outlines come from OSM. */}
+        <Pressable
+          onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')}
+          style={styles.credit}
+          hitSlop={6}
+          accessibilityRole="link"
+        >
+          <Text style={styles.creditText}>Course data © OpenStreetMap contributors</Text>
         </Pressable>
       </View>
 
@@ -437,6 +446,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...shadow,
   },
+  credit: { position: 'absolute', right: 14, bottom: 8, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.75)' },
+  creditText: { fontSize: 10, color: '#3F3F46' },
   gpsButton: {
     position: 'absolute',
     right: 14,
