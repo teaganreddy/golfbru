@@ -171,7 +171,8 @@ const more: Course[] = [
     id: 'mount-edgecombe-lakes',
     area: 'Mount Edgecombe',
     province: 'KwaZulu-Natal',
-    tees: [t('Yellow', 72.5, 130), t('White', 71.1, 124), t('Blue', 68.7, 120), t('Red', 66.4, 112), t('Red', 71.8, 117, true)],
+    // From the club's official scorecard (Teagan's PDF, 3 Dec 2026).
+    tees: [t('Yellow', 72.6, 128), t('White', 70.4, 121), t('Blue', 68.5, 115), t('Red', 66.5, 110), t('Red', 71.5, 117, true)],
     defaultTee: 'white',
   },
   {

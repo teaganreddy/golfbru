@@ -19,7 +19,7 @@ project changes, update the relevant section here in the same piece of work.
 
 ## Status (last updated 3 Dec 2026)
 
-- **Committed 3 Dec 2026, not pushed yet:** all 16 new courses, province picker,
+- **Committed and pushed 3 Dec 2026:** all 16 new courses, province picker,
   OSM credit, centroid fix, `website/`, check script, `PROMPT.md`. Commit/push only when
   Teagan asks.
 - **Added 3 Dec 2026:** Zimbali, Durban CC Championship, Windsor Park and Bluff. Not yet on the
@@ -287,8 +287,19 @@ every hole when adding one. Each still needs tee ratings confirmed from its scor
   - Malmesbury (relation 8259804): stroke index 9 used twice and 2 missing, and the pars don't
     line up with the 18birdies card. Needs the club scorecard to fix on OpenStreetMap.
 - **Missing stroke indexes (quick with a scorecard):** Steenberg, Erinvale, Hazendal,
-  Kuilsrivier, Somerset West; Glenvista, Eagle Canyon; Amanzimtoti, Port Shepstone,
-  Mount Edgecombe The Woods.
+  Kuilsrivier, Somerset West; Glenvista, Eagle Canyon; Amanzimtoti, Port Shepstone.
+- **Mount Edgecombe The Woods (relation 14634796):** all 18 holes and greens are mapped, but
+  the OSM numbering is the old routing (2022). Matched to the club card (3 Dec 2026) by par,
+  length and walking order: card 1–18 = map 10, 11, 12, 6, 7, 8, 13, 5, 9, 1, 2, 3, 4, 14,
+  15, 16, 17, 18. Map hole 7 is drawn green → tee and must be reversed. Every hole needs new
+  `ref` + `handicap` tags on OSM before building.
+  Club card: par 4 4 3 4 3 4 4 5 3 | 4 3 5 4 5 3 4 4 4 = 70; SI 10 6 16 18 8 2 4 14 12 |
+  7 9 15 5 13 17 1 11 3; Yellow (m) 310 332 155 268 176 370 427 508 190 | 367 193 527 351
+  545 165 408 335 381 = 6008. Ratings: Yellow 71.8/125, White 70.1/123, Blue 67.7/121,
+  Red 66.2/117; ladies Yellow 79.3/145, White 77.2/138, Blue 74.1/131, Red 72.0/124.
+- **Mount Edgecombe The Lakes** ratings now from the club card (3 Dec 2026): Yellow 72.6/128,
+  White 70.4/121, Blue 68.5/115, Red 66.5/110, Red ladies 71.5/117 (ladies Yellow 79.6/140,
+  White 77.1/134, Blue 73.6/121). Par and SI match the map; hole 9's line is ~30 m short.
 - **Holes but missing greens:** Wellington, Clanwilliam, Greenways, Kingswood.
 - **Too few holes mapped:** Fancourt (both), George, Metropolitan, Strand, Worcester, Plett,
   Knysna; Royal Johannesburg & Kensington, Huddle Park, CC Johannesburg, Silver Lakes, Kimiad;
