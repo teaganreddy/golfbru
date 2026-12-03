@@ -14,6 +14,7 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="add-round" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="round/[id]" />
         </Stack>
       </KeyboardBarHost>
     </StoreProvider>

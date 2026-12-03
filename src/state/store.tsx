@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { getCourse, getTee, playOrder, strokesReceived, type Course, type Tee } from '@/data/course';
 import { adjustedGross, handicapIndex, type HistoryRound, type IndexResult } from '@/lib/handicap';
 import type { Club } from '@/lib/playsLike';
-import type { Format } from '@/lib/scoring';
+import type { CardHole, Format } from '@/lib/scoring';
 
 const DEFAULT_BAG: Club[] = [
   'Driver', '3 Wood', '5 Wood', '4 Hybrid', '5 Iron', '6 Iron', '7 Iron', '8 Iron', '9 Iron',
@@ -23,6 +23,19 @@ export type Round = {
   startHole: number; // index of the first hole played (0 = hole 1, 9 = hole 10)
   hole: number; // index of the hole on screen
   scores: (number | null)[][]; // [player][hole]
+};
+
+/** A finished round's full scorecard, kept so it can be opened again from Profile. */
+export type SavedRound = {
+  id: string; // same id as its handicap record, when it has one
+  date: string; // YYYY-MM-DD
+  courseName: string;
+  teeName?: string;
+  format: Format;
+  startHole: number;
+  players: Player[];
+  holes: CardHole[]; // a copy, so the card still reads right if the course data changes
+  scores: (number | null)[][];
 };
 
 /** What happened to your score when a round was finished. */
@@ -45,7 +58,9 @@ type Store = {
   course: Course;
   order: number[];
   startRound: (courseId: string, players: Player[], startHole: number, format: Format) => void;
-  /** Ends the round; with save, your 18-hole score goes into your handicap record. */
+  savedRounds: SavedRound[];
+  removeSavedRound: (id: string) => void;
+  /** Ends the round; with save, the scorecard is kept and your 18-hole score goes into your handicap record. */
   endRound: (save: boolean) => SaveResult | null;
   setHole: (i: number) => void;
   setScore: (player: number, hole: number, score: number | null) => void;
@@ -53,7 +68,10 @@ type Store = {
 
 const Ctx = createContext<Store | null>(null);
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** YYYY-MM-DD in the phone's own time zone (toISOString is UTC, which is a day behind before 2 am in SA). */
+export const localDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => localDate(new Date());
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
@@ -63,10 +81,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [lastCourseId, setLastCourseId] = useState<string | null>(null);
   const [teeChoice, setTeeChoices] = useState<Record<string, string>>({});
   const [round, setRound] = useState<Round | null>(null);
+  const [savedRounds, setSavedRounds] = useState<SavedRound[]>([]);
 
   useEffect(() => {
-    AsyncStorage.multiGet(['bag', 'round', 'players', 'profile', 'teeChoice', 'lastCourse'])
-      .then(([[, b], [, r], [, p], [, pr], [, t], [, lc]]) => {
+    AsyncStorage.multiGet(['bag', 'round', 'players', 'profile', 'teeChoice', 'lastCourse', 'savedRounds'])
+      .then(([[, b], [, r], [, p], [, pr], [, t], [, lc], [, sr]]) => {
         if (b) setBag(JSON.parse(b));
         // Rounds saved by older versions have no players list; drop them.
         const saved = r ? JSON.parse(r) : null;
@@ -75,6 +94,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (pr) setProfileState(JSON.parse(pr));
         if (t) setTeeChoices(JSON.parse(t));
         if (lc) setLastCourseId(JSON.parse(lc));
+        if (sr) setSavedRounds(JSON.parse(sr));
       })
       .finally(() => setReady(true));
   }, []);
@@ -89,11 +109,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => persist('profile', profile), [profile, ready]);
   useEffect(() => persist('teeChoice', teeChoice), [teeChoice, ready]);
   useEffect(() => persist('lastCourse', lastCourseId), [lastCourseId, ready]);
+  useEffect(() => persist('savedRounds', savedRounds), [savedRounds, ready]);
   /* eslint-enable react-hooks/exhaustive-deps */
 
   const course = getCourse(round?.courseId ?? '');
 
-  const finish = (r: Round): SaveResult => {
+  const finish = (r: Round, id: string): SaveResult => {
     const meIdx = r.players.findIndex((p) => p.me);
     if (meIdx < 0) return 'not-you';
     const c = getCourse(r.courseId);
@@ -111,7 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         : adjustedGross(scores as number[], c.holes.map((h) => h.par), strokes);
 
     const entry: HistoryRound = {
-      id: `${Date.now()}`,
+      id,
       date: today(),
       courseName: c.name,
       teeName: r.tee.name,
@@ -156,8 +177,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         scores: players.map(() => Array.from({ length: holes }, () => null)),
       });
     },
+    savedRounds,
+    removeSavedRound: (id) => setSavedRounds((list) => list.filter((x) => x.id !== id)),
     endRound: (save) => {
-      const result = round && save ? finish(round) : null;
+      if (!round) return null;
+      const id = `${Date.now()}`;
+      const result = save ? finish(round, id) : null;
+      if (save && round.scores.some((row) => row.some((s) => s != null))) {
+        const c = getCourse(round.courseId);
+        const card: SavedRound = {
+          id,
+          date: today(),
+          courseName: c.name,
+          teeName: round.tee?.name,
+          format: round.format,
+          startHole: round.startHole,
+          players: round.players,
+          holes: c.holes.map(({ number, par, strokeIndex }) => ({ number, par, strokeIndex })),
+          scores: round.scores,
+        };
+        setSavedRounds((list) => [...list, card]);
+      }
       setRound(null);
       return result;
     },

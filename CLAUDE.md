@@ -87,7 +87,8 @@ src/app/(tabs)/scorecard.tsx Leaderboard / match status + hole-by-hole card, Fin
 src/app/(tabs)/bag.tsx       My Bag: club distances, drag to reorder
 src/app/(tabs)/profile.tsx   Name, photo, handicap index, round history
 src/app/add-round.tsx        Modal: log a past round (SA course search)
-src/components/              HoleMap, KeyboardBar, ScoreBadge, Segmented
+src/app/round/[id].tsx       A saved scorecard (read-only), opened from Profile
+src/components/              HoleMap, KeyboardBar, ScoreBadge, Segmented, ScorecardTable (leaderboard + nines, shared)
 src/data/course.ts           Course/Hole/Tee types, playable courses + tee ratings, helpers
 src/data/<course>.json       Course geometry from OpenStreetMap (scripts/build-course.py), one per course
 src/data/za-courses.json     268 SA course names by province (scripts/build-za-courses.py)
@@ -158,7 +159,8 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 - Pick course (shows the chosen course; "Change" opens all courses grouped by province) → **Tees** (own section, 2×2 grid with colour dot + rating/slope) →
   **Players** (1–4; player 1 is always you, named from your profile, handicap auto-filled
   as course handicap from your index; others get name + optional handicap) →
-  **Format** → **First tee** (Hole 1 or Hole 10) → Start round. "Continue round" if one is in progress.
+  **Format** → **First tee** (Hole 1 or Hole 10) → Start round. "Continue round" if one is in progress;
+  "Start new round" then asks first, because it wipes the round in progress.
 
 **Hole screen**
 - Satellite map (Apple Maps via react-native-maps) is 68% of the screen, rotated tee at
@@ -178,7 +180,10 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
   "× Back to flag" clears it, as does changing hole. It uses no GPS: it measures from the last
   fix, or the tee. Numbers update live during a drag; slope is added on release.
 - **Map credit** bottom-right of the map: "Course data © OpenStreetMap contributors" (ODbL
-  requires it); tapping opens openstreetmap.org/copyright.
+  requires it); tapping opens openstreetmap.org/copyright. The white sheet under the map
+  overlaps it by 20 px, so anything pinned to the map's bottom must sit above that: the credit
+  is at bottom 26, Apple's logo and Legal link are lifted with `mapPadding` bottom 20 (`legalLabelInsets` only moved the link, not the logo); confirmed in Expo Go 3 Dec 2026, and the GPS /
+  "Tap the map" buttons are at bottom 46 (fixed 3 Dec 2026; the credit was hidden before).
 - **Weather pill** (top right of map): wind + temperature; tap to refresh right away.
 - Plays-like breakdown is hidden; tap the plays-like number to expand details (wind, aim-off,
   temp/dew point/humidity, pressure, air density, each adjustment, update time).
@@ -189,10 +194,14 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 - No continuous tracking, no background location, permission is "While Using" only.
 - Location updates **only when the user taps "Update GPS"**: GPS turns on, keeps the best
   reading until ≤6 m accuracy (max 10 s), then turns off.
+- If Location Services are off for the whole phone, Update GPS stops at once and the hole
+  screen shows a banner saying where to turn them on; GPS errors end the fix early.
 - A fix belongs to the hole it was taken on; changing hole falls back to that hole's tee
   until the next tap. More than 2 km from the green = "not at the course", use the tee.
 - Weather fetched automatically at most every 15 min and only while the screen is open, or
   when the weather pill is tapped (Open-Meteo itself only updates about every 15 min).
+  A failed automatic fetch (no signal) is retried after a minute.
+- Round dates are saved in the phone's local time (`localDate` in the store), not UTC.
 
 **Plays like** (`src/lib/playsLike.ts`)
 - Shot direction = bearing from player to middle of green (on the tee, the hole's line).
@@ -207,6 +216,10 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 **My Bag**
 - 13 default clubs with blank distances; add custom clubs; Edit mode = drag ≡ to reorder,
   − to delete, "Sort longest to shortest". Done/Next bar above the number pad.
+- Fixed 3 Dec 2026 (Teagan saw clubs vanish after removing, adding and re-ordering): row slide
+  animations now use the JS driver (they're reset from JS on re-order; native-driven offsets
+  could keep their old slide and stack rows), and the drag target is kept in a ref so a fast
+  release uses the last move. Not yet confirmed on the phone.
 
 **Scoring formats** (`src/lib/scoring.ts`)
 - Stroke play (gross, no handicaps), Medal (net), Stableford (2 pts net par, ±1 per shot,
@@ -223,7 +236,11 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
   handicap yet). Partial rounds don't count. Not modelled: PCC, soft/hard caps,
   exceptional score reduction, 9-hole rounds.
 - Profile: photo (copied into app documents), name, index, round list ("Counts" tags),
-  long-press to delete. Add round: search 268 SA courses (OpenStreetMap + a few well-known
+  long-press to delete. **Scorecards** (added 3 Dec 2026): "Finish round" keeps the full card
+  (all players, hole-by-hole, result) whenever any score was entered, even part rounds, in
+  AsyncStorage `savedRounds` (holes copied in, same id as the handicap entry). Profile lists them
+  above Rounds; tap opens `round/[id]`, long-press deletes the card only (handicap unchanged).
+  After finishing, the app opens Profile. Add round: search 268 SA courses (OpenStreetMap + a few well-known
   additions) or type any name; ratings remembered per course + tee from history.
 
 ## Design system (app and social)

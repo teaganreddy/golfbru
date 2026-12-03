@@ -53,6 +53,9 @@ export function HoleMap({ hole, origin, showPlayer, flagMetres, target, targetMe
         showsCompass={false}
         showsPointsOfInterests={false}
         toolbarEnabled={false}
+        // The hole screen's bottom sheet overlaps the map by 20. Padding the map (its layout
+        // margins) lifts Apple's logo and Legal link above it; legalLabelInsets only moved the link.
+        mapPadding={{ top: 0, left: 0, bottom: 20, right: 0 }}
         onPress={(e) => {
           if (e.nativeEvent.action !== 'marker-press') onSetTarget(toLatLng(e.nativeEvent.coordinate));
         }}

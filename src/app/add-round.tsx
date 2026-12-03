@@ -9,7 +9,7 @@ import { KEYBOARD_BAR_HEIGHT } from '@/components/KeyboardBar';
 import { courses } from '@/data/course';
 import zaCourses from '@/data/za-courses.json';
 import { scoreDifferential } from '@/lib/handicap';
-import { useStore } from '@/state/store';
+import { localDate, useStore } from '@/state/store';
 import { colors, radius, type } from '@/theme';
 
 /** A course + tees whose rating and slope we already know. */
@@ -92,7 +92,7 @@ export default function AddRoundScreen() {
     if (!valid) return;
     addHistory({
       id: `${Date.now()}`,
-      date: date.toISOString().slice(0, 10),
+      date: localDate(date),
       courseName: courseName.trim(),
       teeName: teeName.trim() || undefined,
       par: pr!,

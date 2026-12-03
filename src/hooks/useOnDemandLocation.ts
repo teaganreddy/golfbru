@@ -18,6 +18,8 @@ export function useOnDemandLocation(hole: number) {
   const [fix, setFix] = useState<Fix | null>(null);
   const [updating, setUpdating] = useState(false);
   const [denied, setDenied] = useState(false);
+  // Location Services switched off for the whole phone (Settings → Privacy & Security).
+  const [servicesOff, setServicesOff] = useState(false);
   const holeRef = useRef(hole);
   useEffect(() => {
     holeRef.current = hole;
@@ -27,6 +29,9 @@ export function useOnDemandLocation(hole: number) {
     const { status } = await Location.requestForegroundPermissionsAsync();
     setDenied(status !== 'granted');
     if (status !== 'granted') return;
+    const on = await Location.hasServicesEnabledAsync().catch(() => true);
+    setServicesOff(!on);
+    if (!on) return;
 
     setUpdating(true);
     try {
@@ -42,13 +47,20 @@ export function useOnDemandLocation(hole: number) {
           resolve(bestSoFar);
         };
         const timer = setTimeout(finish, MAX_WAIT_MS);
-        Location.watchPositionAsync({ accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 0 }, (l) => {
-          if (!bestSoFar || (l.coords.accuracy ?? 999) < (bestSoFar.coords.accuracy ?? 999)) bestSoFar = l;
-          if ((l.coords.accuracy ?? 999) <= GOOD_ENOUGH_M) finish();
-        }).then((s) => {
-          sub = s;
-          if (done) s.remove();
-        });
+        Location.watchPositionAsync(
+          { accuracy: Location.Accuracy.BestForNavigation, distanceInterval: 0 },
+          (l) => {
+            if (!bestSoFar || (l.coords.accuracy ?? 999) < (bestSoFar.coords.accuracy ?? 999)) bestSoFar = l;
+            if ((l.coords.accuracy ?? 999) <= GOOD_ENOUGH_M) finish();
+          },
+          // GPS can fail after starting (e.g. Location Services switched off): stop with what we have.
+          () => finish(),
+        )
+          .then((s) => {
+            sub = s;
+            if (done) s.remove();
+          })
+          .catch(() => finish());
       });
       if (best) {
         setFix({
@@ -71,5 +83,5 @@ export function useOnDemandLocation(hole: number) {
     });
   }, []);
 
-  return { fix, updating, denied, update };
+  return { fix, updating, denied, servicesOff, update };
 }

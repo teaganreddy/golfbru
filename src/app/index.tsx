@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { KEYBOARD_BAR_HEIGHT } from '@/components/KeyboardBar';
@@ -50,7 +50,7 @@ export default function HomeScreen() {
   const edit = (i: number, patch: Partial<Player>) =>
     setPlayers(list.map((p, j) => (j === i ? { ...p, ...patch } : p)));
 
-  const start = () => {
+  const begin = () => {
     startRound(
       courseId,
       list.map((p, i) =>
@@ -63,6 +63,15 @@ export default function HomeScreen() {
     );
     router.replace('/hole');
   };
+
+  // Starting again wipes the round in progress, so check first.
+  const start = () =>
+    round
+      ? Alert.alert('Start a new round?', 'Your round in progress will be lost.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Start new round', style: 'destructive', onPress: begin },
+        ])
+      : begin();
 
   return (
     <SafeAreaView style={styles.screen}>

@@ -6,7 +6,9 @@ import { Alert, Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { KEYBOARD_BAR_HEIGHT } from '@/components/KeyboardBar';
+import { cardResult } from '@/components/ScorecardTable';
 import { MIN_ROUNDS, formatIndex, scoreDifferential } from '@/lib/handicap';
+import { formatName } from '@/lib/scoring';
 import { useStore } from '@/state/store';
 import { colors, radius, type } from '@/theme';
 
@@ -14,7 +16,7 @@ const formatDate = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' });
 
 export default function ProfileScreen() {
-  const { profile, setProfile, handicap, removeHistory } = useStore();
+  const { profile, setProfile, handicap, removeHistory, savedRounds, removeSavedRound } = useStore();
   const canGoBack = useLocalSearchParams<{ from?: string }>().from === 'home';
 
   const pickPhoto = async () => {
@@ -22,7 +24,13 @@ export default function ProfileScreen() {
     if (res.canceled) return;
     // The picker hands back a temporary file; keep our own copy so it survives cache clears.
     const dest = new File(Paths.document, `avatar-${Date.now()}.jpg`);
-    new File(res.assets[0].uri).copySync(dest);
+    try {
+      new File(res.assets[0].uri).copySync(dest);
+    } catch {
+      // e.g. an iCloud photo that isn't on the phone yet
+      Alert.alert('Couldn’t use that photo', 'Try another one, or check it has finished downloading.');
+      return;
+    }
     if (profile.photoUri) {
       try {
         new File(profile.photoUri).delete();
@@ -37,6 +45,13 @@ export default function ProfileScreen() {
       { text: 'Delete', style: 'destructive', onPress: () => removeHistory(id) },
     ]);
 
+  const confirmDeleteCard = (id: string, label: string) =>
+    Alert.alert('Delete scorecard?', `The scorecard for ${label} will be removed. Your handicap doesn’t change.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: () => removeSavedRound(id) },
+    ]);
+
+  const cards = [...savedRounds].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const rounds = [...profile.rounds].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const missing = MIN_ROUNDS - profile.rounds.length;
   const initials = profile.name.trim().split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase()).join('').slice(0, 2);
@@ -86,6 +101,32 @@ export default function ProfileScreen() {
             </Text>
           </View>
 
+          {cards.length > 0 && (
+            <>
+              <Text style={[type.heading, { marginTop: 4 }]}>Scorecards</Text>
+              <View style={styles.list}>
+                {cards.map((c, i) => (
+                  <Pressable
+                    key={c.id}
+                    onPress={() => router.push({ pathname: '/round/[id]', params: { id: c.id } })}
+                    onLongPress={() => confirmDeleteCard(c.id, `${c.courseName} on ${formatDate(c.date)}`)}
+                    style={[styles.roundRow, i > 0 && styles.divider]}
+                  >
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={styles.courseName} numberOfLines={1}>
+                        {c.courseName}
+                      </Text>
+                      <Text style={type.small} numberOfLines={1}>
+                        {formatDate(c.date)} · {formatName(c.format)} · {cardResult(c)}
+                      </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          )}
+
           <View style={styles.sectionHead}>
             <Text style={type.heading}>Rounds</Text>
             <Pressable onPress={() => router.push('/add-round')} style={styles.addButton} hitSlop={8}>
@@ -131,8 +172,8 @@ export default function ProfileScreen() {
 
           <Text style={styles.footnote}>
             Worked out with the World Handicap System: the average of your lowest score differentials from your last 20
-            rounds (best 8 of 20 once you have 20). It updates every time you add or finish a round. Press and hold a
-            round to delete it.
+            rounds (best 8 of 20 once you have 20). It updates every time you add or finish a round. Tap a scorecard to
+            open it; press and hold a round or scorecard to delete it.
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

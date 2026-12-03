@@ -31,7 +31,14 @@ export default function BagScreen() {
   const [editing, setEditing] = useState(false);
   const [newName, setNewName] = useState('');
   const [focused, setFocused] = useState<string | null>(null);
-  const [drag, setDrag] = useState<Drag | null>(null);
+  const [drag, setDragState] = useState<Drag | null>(null);
+  // The drag also lives in a ref: the release can fire before React has re-rendered with the
+  // last move, and reading stale state dropped clubs in the wrong slot.
+  const dragRef = useRef<Drag | null>(null);
+  const setDrag = (d: Drag | null) => {
+    dragRef.current = d;
+    setDragState(d);
+  };
   const [dragY] = useState(() => new Animated.Value(0));
   const inputs = useRef(new Map<string, ComponentRef<typeof TextInput>>());
 
@@ -62,13 +69,13 @@ export default function BagScreen() {
   };
   const moveDrag = (dy: number) => {
     dragY.setValue(dy);
-    setDrag((d) => {
-      if (!d) return d;
-      const to = Math.max(0, Math.min(bag.length - 1, d.from + Math.round(dy / ROW_H)));
-      return to === d.to ? d : { ...d, to };
-    });
+    const d = dragRef.current;
+    if (!d) return;
+    const to = Math.max(0, Math.min(bag.length - 1, d.from + Math.round(dy / ROW_H)));
+    if (to !== d.to) setDrag({ ...d, to });
   };
   const endDrag = () => {
+    const drag = dragRef.current;
     if (drag && drag.from !== drag.to) {
       const next = [...bag];
       const [moved] = next.splice(drag.from, 1);
@@ -214,7 +221,9 @@ function ClubRow(props: RowProps) {
 
   useEffect(() => {
     if (props.dragging) return;
-    Animated.timing(offset, { toValue: props.shift, duration: 140, useNativeDriver: true }).start();
+    // JS driver on purpose: these offsets are also reset from JS when the list re-orders, and a
+    // native-driven value could keep its old slide, leaving rows stacked on top of each other.
+    Animated.timing(offset, { toValue: props.shift, duration: 140, useNativeDriver: false }).start();
   }, [props.shift, props.dragging, offset]);
 
   // Rows snap back to their slot when the list re-renders in its new order.

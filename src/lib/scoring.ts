@@ -1,5 +1,8 @@
 import { strokesReceived, type Hole } from '@/data/course';
 
+/** What scoring needs from a hole; saved scorecards keep just this. */
+export type CardHole = Pick<Hole, 'number' | 'par' | 'strokeIndex'>;
+
 export type Format = 'stroke' | 'medal' | 'stableford' | 'match';
 
 export const FORMATS: { id: Format; name: string; blurb: string; minPlayers: number; maxPlayers: number }[] = [
@@ -17,7 +20,7 @@ type Scores = (number | null)[][]; // [player][hole]
 export const stablefordPoints = (gross: number, par: number, strokes: number) => Math.max(0, 2 + par - (gross - strokes));
 
 /** Handicap shots per player per hole for this format. */
-export function strokesTable(format: Format, handicaps: (number | null)[], holes: Hole[]): number[][] {
+export function strokesTable(format: Format, handicaps: (number | null)[], holes: CardHole[]): number[][] {
   if (format === 'stroke') return handicaps.map(() => holes.map(() => 0));
   if (format === 'match') {
     // Match play: only the difference between the two handicaps is given, to the higher handicap.
@@ -36,7 +39,7 @@ export type Standing = {
 };
 
 /** Leaderboard for stroke, medal and Stableford, best first. */
-export function standings(format: Exclude<Format, 'match'>, scores: Scores, holes: Hole[], strokes: number[][]): Standing[] {
+export function standings(format: Exclude<Format, 'match'>, scores: Scores, holes: CardHole[], strokes: number[][]): Standing[] {
   const rows = scores.map((row, p) => {
     let gross = 0;
     let net = 0;
@@ -70,7 +73,7 @@ export type MatchState = {
 };
 
 /** Net hole-by-hole match between players 0 and 1, in the order the holes were played. */
-export function matchState(names: string[], scores: Scores, holes: Hole[], strokes: number[][], order: number[]): MatchState {
+export function matchState(names: string[], scores: Scores, holes: CardHole[], strokes: number[][], order: number[]): MatchState {
   const results: (HoleResult | undefined)[] = holes.map(() => undefined);
   let margin = 0; // positive = player 0 ahead
   let played = 0;

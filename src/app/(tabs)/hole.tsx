@@ -17,6 +17,7 @@ import { colors, radius, type } from '@/theme';
 
 const OFF_COURSE_M = 2000;
 const WEATHER_MAX_AGE_MS = 15 * 60 * 1000;
+const WEATHER_RETRY_MS = 60 * 1000;
 
 export default function HoleScreen() {
   const { round } = useStore();
@@ -30,7 +31,7 @@ function HoleView() {
   const hole = course.holes[r.hole];
   const green = hole.green.middle;
 
-  const { fix, updating, denied, update } = useOnDemandLocation(r.hole);
+  const { fix, updating, denied, servicesOff, update } = useOnDemandLocation(r.hole);
   // A fix only counts on the hole it was taken on; a new hole measures from its tee until you update.
   const offCourse = !!fix && distance(fix.coords, green) > OFF_COURSE_M;
   const live = !!fix && fix.hole === r.hole && !offCourse;
@@ -40,13 +41,20 @@ function HoleView() {
   // Weather: once at start, then at most every 15 min, and only while the screen is in use.
   const [conditions, setConditions] = useState<Conditions | null>(null);
   const fetchedAt = useRef(0);
+  // Bumped to try again a minute after a failed fetch (e.g. no signal on the first tee).
+  const [retry, setRetry] = useState(0);
   useEffect(() => {
     if (Date.now() - fetchedAt.current < WEATHER_MAX_AGE_MS) return;
     fetchedAt.current = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
     fetchConditions(hole.tee)
       .then(setConditions)
-      .catch(() => (fetchedAt.current = 0));
-  }, [fix, hole.tee]);
+      .catch(() => {
+        fetchedAt.current = 0;
+        timer = setTimeout(() => setRetry((n) => n + 1), WEATHER_RETRY_MS);
+      });
+    return () => clearTimeout(timer);
+  }, [fix, hole.tee, retry]);
 
   const [weatherState, setWeatherState] = useState<'idle' | 'loading' | 'failed'>('idle');
   const refreshWeather = async () => {
@@ -204,7 +212,10 @@ function HoleView() {
 
       <ScrollView style={styles.sheet} contentContainerStyle={styles.body}>
         {denied && <Banner text="Location is off. Allow “While Using the App” in Settings to get live distances." />}
-        {!denied && offCourse && <Banner text="You're not at the course, so distances are from the tee." />}
+        {!denied && servicesOff && (
+          <Banner text="Location Services are off. Turn them on in Settings → Privacy & Security → Location Services." />
+        )}
+        {!denied && !servicesOff && offCourse && <Banner text="You're not at the course, so distances are from the tee." />}
 
         <View style={styles.distanceRow}>
           <View style={{ flex: 1 }}>
@@ -433,9 +444,9 @@ const styles = StyleSheet.create({
   weatherPill: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 10, borderRadius: 20, backgroundColor: colors.bg, ...shadow },
   weatherMain: { fontSize: 12, fontWeight: '700', color: colors.text, fontVariant: ['tabular-nums'] },
   weatherSub: { fontSize: 11, color: colors.muted, fontVariant: ['tabular-nums'] },
-  aimPill: { position: 'absolute', left: 14, bottom: 34, flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.bg, ...shadow },
+  aimPill: { position: 'absolute', left: 14, bottom: 46, flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.bg, ...shadow },
   aimText: { fontSize: 14, fontWeight: '600', color: colors.text },
-  aimHint: { height: 30, bottom: 41, backgroundColor: 'rgba(10,10,11,0.55)', shadowOpacity: 0 },
+  aimHint: { height: 30, bottom: 53, backgroundColor: 'rgba(10,10,11,0.55)', shadowOpacity: 0 },
   aimHintText: { fontSize: 12, fontWeight: '500', color: '#FFFFFF' },
   floatButton: {
     width: 40,
@@ -446,12 +457,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...shadow,
   },
-  credit: { position: 'absolute', right: 14, bottom: 8, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.75)' },
+  // The sheet below overlaps the map by 20, so keep this above it.
+  credit: { position: 'absolute', right: 14, bottom: 26, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.75)' },
   creditText: { fontSize: 10, color: '#3F3F46' },
   gpsButton: {
     position: 'absolute',
     right: 14,
-    bottom: 34,
+    bottom: 46,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
