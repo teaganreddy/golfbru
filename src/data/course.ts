@@ -6,6 +6,7 @@ import deZalze from './de-zalze.json';
 import durbanville from './durbanville.json';
 import kloof from './kloof.json';
 import mountEdgecombeLakes from './mount-edgecombe-lakes.json';
+import mountEdgecombeWoods from './mount-edgecombe-woods.json';
 import mowbray from './mowbray.json';
 import parow from './parow.json';
 import reading from './reading.json';
@@ -228,6 +229,15 @@ const kzn: Course[] = [
     province: 'KwaZulu-Natal',
     // GolfRSA sheet, matched to the club card by tee name. The card's Green tee has no rating there.
     tees: [t('Yellow', 71.0, 130), t('White', 70.0, 129), t('Red', 66.5, 119), t('Red', 72.7, 131, true)],
+    defaultTee: 'white',
+  },
+  {
+    ...data(mountEdgecombeWoods),
+    id: 'mount-edgecombe-woods',
+    area: 'Mount Edgecombe',
+    province: 'KwaZulu-Natal',
+    // From the club's official scorecard (Teagan's PDF, 3 Dec 2026).
+    tees: [t('Yellow', 71.8, 125), t('White', 70.1, 123), t('Blue', 67.7, 121), t('Red', 66.2, 117), t('Red', 72.0, 124, true)],
     defaultTee: 'white',
   },
 ];

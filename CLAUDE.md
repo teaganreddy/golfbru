@@ -3,7 +3,7 @@
 GolfBru ("your pocket caddie, bru") is an iPhone golf app: GPS distances to the green, a
 "plays like" distance adjusted for live weather and slope, club suggestions from your own
 bag, multi-player scoring (stroke, medal, Stableford, match play) and a World Handicap
-System handicap. 19 courses are playable (Western Cape, Gauteng, KZN), starting with
+System handicap. 20 courses are playable (Western Cape, Gauteng, KZN), starting with
 **King David Mowbray** and **Durbanville Golf Club** in Cape Town.
 
 Owner: Teagan Reddy (South Africa, plays at King David Mowbray). Not a developer by trade;
@@ -110,14 +110,14 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 ## Product decisions (what the user asked for)
 
 **Course**
-- Playable (19), each with `province` for grouping on Home:
+- Playable (20), each with `province` for grouping on Home:
   - Western Cape: King David Mowbray, Durbanville, Rondebosch, Bellville, Parow, Stellenbosch GC,
     De Zalze.
   - Gauteng: Reading CC (Alberton), Royal Oak CC and State Mines CC (both Brakpan; State Mines
     is unnamed on the map, way 26711803, matched by location to Hole19).
   - KZN: Royal Durban, Durban CC Beachwood course, Mount Edgecombe The Lakes, Umkomaas, and
     (3 Dec 2026) Zimbali, Durban CC Championship (`dcc-championship`), Windsor Park, Bluff
-    National Park; Kloof CC. Durban CC and Windsor Park share a bounding box with Beachwood: their data
+    National Park; Kloof CC; Mount Edgecombe The Woods. Durban CC and Windsor Park share a bounding box with Beachwood: their data
     was filtered to golf features inside each course outline (way 25744060 / 25744061) first.
   Add others only when Teagan asks. Home starts on the course you last played.
 - Course data from OpenStreetMap: 18 holes with par + stroke index, greens, tees, fairways,
@@ -298,11 +298,11 @@ every hole when adding one. Each still needs tee ratings confirmed from its scor
   - Amanzimtoti: 16 holes, no stroke indexes. Eshowe Hills: 18 hole lines only (no par, SI or
     greens). Maidstone: 9 of 18. Mzingazi: 9-hole course (app has no 9-hole rounds).
   - Zimbali's outline isn't tagged `leisure=golf_course`, so it doesn't show in this survey.
-- **Mount Edgecombe The Woods (relation 14634796):** all 18 holes and greens are mapped, but
-  the OSM numbering is the old routing (2022). Matched to the club card (3 Dec 2026) by par,
-  length and walking order: card 1–18 = map 10, 11, 12, 6, 7, 8, 13, 5, 9, 1, 2, 3, 4, 14,
-  15, 16, 17, 18. Map hole 7 is drawn green → tee and must be reversed. Every hole needs new
-  `ref` + `handicap` tags on OSM before building.
+- **Mount Edgecombe The Woods (relation 14634796): added 3 Dec 2026.** The OSM numbering was
+  the old (2022) routing; Teagan renumbered all holes to the club card and reversed old hole 7
+  (now 5). Par and SI match the card; lengths within 30 m except 14 (514 vs 545) and 16 (376
+  vs 408). Ratings from the club card (men's tees + Red ladies). Built after dropping golf
+  features outside the relation outline (The Lakes is next door).
   Club card: par 4 4 3 4 3 4 4 5 3 | 4 3 5 4 5 3 4 4 4 = 70; SI 10 6 16 18 8 2 4 14 12 |
   7 9 15 5 13 17 1 11 3; Yellow (m) 310 332 155 268 176 370 427 508 190 | 367 193 527 351
   545 165 408 335 381 = 6008. Ratings: Yellow 71.8/125, White 70.1/123, Blue 67.7/121,
