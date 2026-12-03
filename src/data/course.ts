@@ -4,6 +4,7 @@ import dccChampionship from './dcc-championship.json';
 import dccBeachwood from './dcc-beachwood.json';
 import deZalze from './de-zalze.json';
 import durbanville from './durbanville.json';
+import kloof from './kloof.json';
 import mountEdgecombeLakes from './mount-edgecombe-lakes.json';
 import mowbray from './mowbray.json';
 import parow from './parow.json';
@@ -218,6 +219,15 @@ const kzn: Course[] = [
     area: 'Bluff, Durban',
     province: 'KwaZulu-Natal',
     tees: [t('White', 72.1, 137), t('Blue', 68.8, 127), t('Red', 65.6, 119), t('Red', 70.8, 131, true)],
+    defaultTee: 'white',
+  },
+  {
+    ...data(kloof),
+    id: 'kloof',
+    area: 'Kloof',
+    province: 'KwaZulu-Natal',
+    // GolfRSA sheet, matched to the club card by tee name. The card's Green tee has no rating there.
+    tees: [t('Yellow', 71.0, 130), t('White', 70.0, 129), t('Red', 66.5, 119), t('Red', 72.7, 131, true)],
     defaultTee: 'white',
   },
 ];

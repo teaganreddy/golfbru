@@ -3,7 +3,7 @@
 GolfBru ("your pocket caddie, bru") is an iPhone golf app: GPS distances to the green, a
 "plays like" distance adjusted for live weather and slope, club suggestions from your own
 bag, multi-player scoring (stroke, medal, Stableford, match play) and a World Handicap
-System handicap. 18 courses are playable (Western Cape, Gauteng, KZN), starting with
+System handicap. 19 courses are playable (Western Cape, Gauteng, KZN), starting with
 **King David Mowbray** and **Durbanville Golf Club** in Cape Town.
 
 Owner: Teagan Reddy (South Africa, plays at King David Mowbray). Not a developer by trade;
@@ -110,14 +110,14 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 ## Product decisions (what the user asked for)
 
 **Course**
-- Playable (18), each with `province` for grouping on Home:
+- Playable (19), each with `province` for grouping on Home:
   - Western Cape: King David Mowbray, Durbanville, Rondebosch, Bellville, Parow, Stellenbosch GC,
     De Zalze.
   - Gauteng: Reading CC (Alberton), Royal Oak CC and State Mines CC (both Brakpan; State Mines
     is unnamed on the map, way 26711803, matched by location to Hole19).
   - KZN: Royal Durban, Durban CC Beachwood course, Mount Edgecombe The Lakes, Umkomaas, and
     (3 Dec 2026) Zimbali, Durban CC Championship (`dcc-championship`), Windsor Park, Bluff
-    National Park. Durban CC and Windsor Park share a bounding box with Beachwood: their data
+    National Park; Kloof CC. Durban CC and Windsor Park share a bounding box with Beachwood: their data
     was filtered to golf features inside each course outline (way 25744060 / 25744061) first.
   Add others only when Teagan asks. Home starts on the course you last played.
 - Course data from OpenStreetMap: 18 holes with par + stroke index, greens, tees, fairways,
@@ -288,6 +288,16 @@ every hole when adding one. Each still needs tee ratings confirmed from its scor
     line up with the 18birdies card. Needs the club scorecard to fix on OpenStreetMap.
 - **Missing stroke indexes (quick with a scorecard):** Steenberg, Erinvale, Hazendal,
   Kuilsrivier, Somerset West; Glenvista, Eagle Canyon; Amanzimtoti, Port Shepstone.
+- **KZN re-survey (3 Dec 2026, Overpass, holes grouped by nearest course):**
+  - **Kloof Country Club (way 19982362): added 3 Dec 2026.** Mapped by "Russell Cloran"
+    22 Nov 2026. Par 70 and SI match the club card (Teagan's screenshot); lengths within 22 m.
+    Card tees: Yellow 5813, White 5657, Red 5248, Green 5033 m. Ratings from GolfRSA by tee
+    name: Yellow 71.0/130, White 70.0/129, Red 66.5/119, Red ladies 72.7/131. GolfRSA also
+    lists Blue 67.2/122, which isn't on the card, and has no Green; confirm with the club.
+  - Port Shepstone: 18 holes + greens + par, no stroke indexes (GolfRSA ratings exist).
+  - Amanzimtoti: 16 holes, no stroke indexes. Eshowe Hills: 18 hole lines only (no par, SI or
+    greens). Maidstone: 9 of 18. Mzingazi: 9-hole course (app has no 9-hole rounds).
+  - Zimbali's outline isn't tagged `leisure=golf_course`, so it doesn't show in this survey.
 - **Mount Edgecombe The Woods (relation 14634796):** all 18 holes and greens are mapped, but
   the OSM numbering is the old routing (2022). Matched to the club card (3 Dec 2026) by par,
   length and walking order: card 1–18 = map 10, 11, 12, 6, 7, 8, 13, 5, 9, 1, 2, 3, 4, 14,
