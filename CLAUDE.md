@@ -91,7 +91,7 @@ project changes, update the relevant section here in the same piece of work.
   tab) builds an unsigned `GolfBru.ipa` on `macos-26` (Apple Silicon, faster; switched back from
   `macos-26-intel` on 4 Dec 2026 at Teagan's request; arm64 runners once hit capacity cancellations, so
   go back to `macos-26-intel` if that happens again)
-  with the newest Xcode 26 (SDK 58 needs
+  with Node 24 (npm 11, like the Mac; npm 10 rejects our lock file) and the newest Xcode 26 (SDK 58 needs
   26.4+), via `expo prebuild` + `pod install` + `xcodebuild` with signing off. Download the
   `GolfBru-ipa` artifact, install with **Sideloadly** using a (spare) free Apple ID.
   Free Apple ID installs expire every **7 days**: re-sign in Sideloadly; data survives.

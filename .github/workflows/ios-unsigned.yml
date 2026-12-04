@@ -13,9 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Node 24 (npm 11), same as Teagan's Mac: npm 10 on Node 22 reads package-lock.json
+      # differently and npm ci failed ("Missing: typescript@5.9.3 from lock file").
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       # Expo SDK 58 needs Xcode 26.4 or newer; pick the newest Xcode 26 on the runner.
