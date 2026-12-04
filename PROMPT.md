@@ -22,9 +22,9 @@ Where things stand (4 Dec 2026):
    - Install with Sideloadly and watch its log for "Watch apps will be stripped".
    - Then on my iPhone: Watch app → My Watch → Available Apps → GolfBru → Install.
 
-   If the watch screen opens, build the real watch app: hole and par, distance to the middle of
-   the green, plays like, club, Update GPS on tap, scores, and previous/next hole, synced with
-   the phone round. If a free Apple ID can't install it, the fallback is a paid Apple account
+   If the watch screen opens, build the real watch app: one simple screen with hole and par,
+   distance to the middle of the green, plays like, club, an Update GPS button and
+   previous/next hole, synced with the phone round. No scores on the watch. If a free Apple ID can't install it, the fallback is a paid Apple account
    with TestFlight. See "Apple Watch" in `CLAUDE.md`.
 2. **Not committed yet:** the watch files above, Reel 05 (`Social Media/Reels/reel-05-…`
    and its `_source` files), `Captions.md` and these `CLAUDE.md`/`PROMPT.md` edits. Don't

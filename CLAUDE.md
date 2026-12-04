@@ -53,8 +53,9 @@ project changes, update the relevant section here in the same piece of work.
 - **Apple Watch (started 4 Dec 2026):** plan approved by Teagan. Step 1 is a test "Howzit, bru" watch
   app (`targets/watch/`) to find out whether Sideloadly + a free Apple ID will install a watch
   app at all (reports online disagree; Sideloadly may strip it). Not built in the cloud or
-  tried yet. If it installs, v1 = hole + par, distance to middle + plays like, club, Update GPS
-  on tap (watch GPS, one fix), scores per player, prev/next. It only runs alongside a phone
+  tried yet. If it installs, v1 is **one screen only** (Teagan, 4 Dec: keep it simple): hole + par, distance to
+  middle, plays like, club, Update GPS button (watch GPS, one fix), prev/next hole. No scores on
+  the watch; scoring stays on the phone. It only runs alongside a phone
   round, synced over WatchConnectivity (`react-native-watch-connectivity`). The phone sends
   hole, green, weather and bag; the watch does the maths in Swift. If it won't install, the
   route is the paid Apple account + EAS/TestFlight.
