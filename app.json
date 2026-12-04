@@ -41,7 +41,8 @@
         {
           "photosPermission": "Choose a profile picture for your golfer profile."
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "scheme": "mowbraygolf"
   }

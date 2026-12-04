@@ -13,6 +13,7 @@ import reading from './reading.json';
 import rondebosch from './rondebosch.json';
 import royalDurban from './royal-durban.json';
 import royalOak from './royal-oak.json';
+import southbroom from './southbroom.json';
 import stateMines from './state-mines.json';
 import stellenbosch from './stellenbosch.json';
 import umkomaas from './umkomaas.json';
@@ -67,6 +68,7 @@ const COLOURS = {
   Red: '#E5322D',
   Gold: '#C9A227',
   Green: '#12A150',
+  Grey: '#9A9AA0',
 } as const;
 
 /** A men's tee, or with `ladies` the ladies' rating off the same colour. */
@@ -238,6 +240,16 @@ const kzn: Course[] = [
     province: 'KwaZulu-Natal',
     // From the club's official scorecard (Teagan's PDF, 3 Dec 2026).
     tees: [t('Yellow', 71.8, 125), t('White', 70.1, 123), t('Blue', 67.7, 121), t('Red', 66.2, 117), t('Red', 72.0, 124, true)],
+    defaultTee: 'white',
+  },
+  {
+    ...data(southbroom),
+    id: 'southbroom',
+    area: 'Southbroom',
+    province: 'KwaZulu-Natal',
+    // Tees and slopes from the club's website (4 Dec 2026), ratings from GolfRSA's sheet, which
+    // names the ladies' Red tee "Yellow(w)" and the ladies' Grey tee "Red(w)" (slopes match).
+    tees: [t('White', 70.0, 129), t('Blue', 67.8, 126), t('Red', 72.1, 132, true), t('Grey', 69.7, 127, true)],
     defaultTee: 'white',
   },
 ];

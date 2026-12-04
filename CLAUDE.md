@@ -3,7 +3,7 @@
 GolfBru ("your pocket caddie, bru") is an iPhone golf app: GPS distances to the green, a
 "plays like" distance adjusted for live weather and slope, club suggestions from your own
 bag, multi-player scoring (stroke, medal, Stableford, match play) and a World Handicap
-System handicap. 20 courses are playable (Western Cape, Gauteng, KZN), starting with
+System handicap. 21 courses are playable (Western Cape, Gauteng, KZN), starting with
 **King David Mowbray** and **Durbanville Golf Club** in Cape Town.
 
 Owner: Teagan Reddy (South Africa, plays at King David Mowbray). Not a developer by trade;
@@ -17,28 +17,47 @@ project changes, update the relevant section here in the same piece of work.
 
 ---
 
-## Status (last updated 3 Dec 2026)
+## Status (last updated 4 Dec 2026)
 
-- **Committed and pushed 3 Dec 2026:** all 16 new courses, province picker,
-  OSM credit, centroid fix, `website/`, check script, `PROMPT.md`. Commit/push only when
+- **Last commit `f6525ca` (pushed 3 Dec 2026):** all 20 courses (incl. Kloof, The Woods and the
+  4 KZN courses), saved scorecards, Apple Maps logo fix (`mapPadding`), bag re-order fix.
+  The phone only gets these after a new cloud build + re-install (not confirmed done yet).
+  Still untested on the phone: saved scorecards, the bag re-order fix. Commit/push only when
   Teagan asks.
-- **Added 3 Dec 2026:** Zimbali, Durban CC Championship, Windsor Park and Bluff. Not yet on the
-  phone (needs push + cloud build + re-install). Small OSM tidy-ups still open: Zimbali holes 2
-  and 18 lines start ~30–40 m short of the yellow tee; Bluff holes 8 (129 m vs 170) and 11
-  (458 m vs 405) differ from the card; Durban CC hole 11 still carries hole 10's `dist:*` tags.
+- **Not committed yet (4 Dec 2026):** Southbroom (`src/data/southbroom.json`, `course.ts`), Reel 05 (`Social Media/Reels/reel-05-…mp4`,
+  `_source/reel5.html`, `zimbali-hole3.js`, `zimbali-h3-map*.png`), `Captions.md`, the Apple
+  Watch test app (`targets/watch/`, `app.json`, `package.json`, `package-lock.json`,
+  `.gitignore`, `.github/workflows/ios-unsigned.yml`) and these `CLAUDE.md`/`PROMPT.md` edits.
+- **Next for the watch:** commit + push, run the cloud build, install with Sideloadly, then try
+  installing GolfBru from the iPhone's Watch app (details under "Apple Watch" below and in
+  "Running and shipping"). The first cloud build may fail on something untestable without Xcode:
+  read the log and fix.
+- **Southbroom (KZN) added 4 Dec 2026** (21st course, not committed). Not tried in Expo Go yet.
+- **Check:** Teagan's 3 Dec screenshot of Zimbali hole 3 seemed to show the Apple Maps logo and
+  the OSM credit partly under the white sheet again (gap above the sheet ~15 pt, not 26). Not
+  investigated; ask Teagan whether it looks covered on the phone.
+- Small OSM tidy-ups still open: Zimbali holes 2 and 18 lines start ~30–40 m short of the
+  yellow tee; Bluff holes 8 (129 m vs 170) and 11 (458 m vs 405) differ from the card; Durban CC
+  hole 11 still carries hole 10's `dist:*` tags.
 - **Royal Durban's built-in ratings (Hole19) differ from GolfRSA's sheet** (Yellow 72.5/131,
   White 71.6/128, Blue 68.9/121, Pink ladies 73.0/131); not changed yet.
 - **Reminder:** host `website/` (Netlify Drop or a separate public GitHub repo) so the App
   Store has support + privacy URLs. Teagan asked to be reminded (first due 30 Nov).
-- App runs on Teagan's iPhone as a real app (sideloaded, see "Getting it on the phone").
+- App runs on Teagan's iPhone as a real app (sideloaded, see "Running and shipping").
   First on-course test at Mowbray is next; expect fixes to map zoom, hazards and distances.
-- Code is on GitHub (private): `https://github.com/teaganreddy/golfbru`, branch `main`.
-  Teagan pushes from their own Terminal with `git push`. The phone app only gets code changes
-  after a push, a new cloud build and a re-install; Durbanville and the 12 courses added on
-  9 Nov need this the first time.
   Target marker tried in Expo Go and feels right; not yet used on the course.
-- Social content made: 9 photo posts, 4 Reels, captions (`Social Media/`).
+- Code is on GitHub (private): `https://github.com/teaganreddy/golfbru`, branch `main`.
+  Teagan pushes from their own Terminal with `git push` (Claude can push when asked).
+- Social content made: 9 photo posts, 5 Reels, captions (`Social Media/`).
 - Not on the App Store; no paid Apple Developer account yet ($99/yr needed for that).
+- **Apple Watch (started 4 Dec 2026):** plan approved by Teagan. Step 1 is a test "Howzit, bru" watch
+  app (`targets/watch/`) to find out whether Sideloadly + a free Apple ID will install a watch
+  app at all (reports online disagree; Sideloadly may strip it). Not built in the cloud or
+  tried yet. If it installs, v1 = hole + par, distance to middle + plays like, club, Update GPS
+  on tap (watch GPS, one fix), scores per player, prev/next. It only runs alongside a phone
+  round, synced over WatchConnectivity (`react-native-watch-connectivity`). The phone sends
+  hole, green, weather and bag; the watch does the maths in Swift. If it won't install, the
+  route is the paid Apple account + EAS/TestFlight.
 
 ## Tech stack
 
@@ -75,6 +94,16 @@ project changes, update the relevant section here in the same piece of work.
   Free Apple ID installs expire every **7 days**: re-sign in Sideloadly; data survives.
   Phone needs Developer Mode on and the Apple ID trusted in VPN & Device Management.
 - Bundle ID `com.golfbru.app`, app name `GolfBru`, scheme `mowbraygolf`, slug `mowbray-golf`.
+- **Apple Watch app:** SwiftUI target in `targets/watch/` (config in `expo-target.config.js`),
+  added at prebuild by the `@bacons/apple-targets` plugin (v5, dev dependency). Bundle ID
+  `com.golfbru.app.watchkitapp`, watchOS 10+, embedded in `GolfBru.app/Watch/`. Expo Go can't
+  run it. The workflow downloads the watchOS platform and no longer passes `-sdk iphoneos`
+  (that would force the watch target onto the iPhone SDK); the "Package .ipa" step lists the
+  Watch folder. Prebuild warns "missing ios.appleTeamId"; harmless for the unsigned build.
+  Install test: in Sideloadly's log, look for a line saying Watch apps will be stripped; after
+  installing, open the iPhone's Watch app → My Watch → scroll to Available Apps → GolfBru →
+  Install. Free Apple IDs allow 3 sideloaded apps and 10 App IDs per 7 days; the watch app
+  needs its own App ID.
 - Later: paid Apple account → EAS Build + TestFlight/App Store.
 
 ## App structure
@@ -102,6 +131,7 @@ src/state/store.tsx          All app state + AsyncStorage persistence
 src/theme.ts                 Colours, radii, type scale
 website/                     Support page (index.html) + privacy policy (privacy.html) for the App Store
 scripts/check-osm-course.py  Checks a course being mapped on OpenStreetMap (holes, greens, tees) + PNG
+targets/watch/               Apple Watch app (SwiftUI); built in at prebuild by @bacons/apple-targets
 PROMPT.md                    Starter prompt for a fresh Claude chat
 ```
 
@@ -111,14 +141,14 @@ Bag and Profile can be opened from Home with `?from=home` (shows a back button).
 ## Product decisions (what the user asked for)
 
 **Course**
-- Playable (20), each with `province` for grouping on Home:
+- Playable (21), each with `province` for grouping on Home:
   - Western Cape: King David Mowbray, Durbanville, Rondebosch, Bellville, Parow, Stellenbosch GC,
     De Zalze.
   - Gauteng: Reading CC (Alberton), Royal Oak CC and State Mines CC (both Brakpan; State Mines
     is unnamed on the map, way 26711803, matched by location to Hole19).
   - KZN: Royal Durban, Durban CC Beachwood course, Mount Edgecombe The Lakes, Umkomaas, and
     (3 Dec 2026) Zimbali, Durban CC Championship (`dcc-championship`), Windsor Park, Bluff
-    National Park; Kloof CC; Mount Edgecombe The Woods. Durban CC and Windsor Park share a bounding box with Beachwood: their data
+    National Park; Kloof CC; Mount Edgecombe The Woods; (4 Dec 2026) Southbroom. Durban CC and Windsor Park share a bounding box with Beachwood: their data
     was filtered to golf features inside each course outline (way 25744060 / 25744061) first.
   Add others only when Teagan asks. Home starts on the course you last played.
 - Course data from OpenStreetMap: 18 holes with par + stroke index, greens, tees, fairways,
@@ -276,20 +306,26 @@ Minimal, white, modern, "not Claude-generated". Light theme only.
 - `Posts/post-01…09.png`: 1080×1350 (4:5) feed posts: intro, 142→156 plays like, stop
   guessing your club, Hole 4 line art, Birdie, handicap 12.6, GPS when you tap, Driver or
   3 wood (A/B comments), tag the mate who asks "how far is it?".
-- `Reels/reel-01…04.mp4`: 1080×1920, 30 fps, silent (add trending audio when posting):
+- `Reels/reel-01…05*.mp4`: 1080×1920, 30 fps, silent (add trending audio when posting):
   01 plays like (14 s), 02 scoring (15 s), 03 one-tap GPS (13 s), 04 full walkthrough (39 s:
-  Ben & Josh off 18, match play, holes 1–3, Ben wins 3&2, GPS on-time bars).
+  Ben & Josh off 18, match play, holes 1–3, Ben wins 3&2, GPS on-time bars); 05 (29 s, 3 Dec 2026):
+  20 courses by province, course picker scroll to KZN, Zimbali hole 3, weather pill refresh, target
+  marker drop + drag (distances, club and hazards computed from the real OSM hole). Its map is
+  Teagan's own screenshot of the app (`_source/zimbali-h3-map*.png`, Apple Maps satellite) with
+  the changing parts drawn on top; the screenshot was fitted to the OSM bunkers (1.40 px/m).
 - `Captions.md`: captions, hashtags, 3-week posting order, audio ideas.
 - Sources in `Social Media/_source/`: `posts.html`, `reels.html`, `reel4.html`, shared
   `common.css`/`common.js` (draws real Mowbray holes from `holes.js`, generated from
-  `src/data/mowbray.json`).
+  `src/data/mowbray.json`); `reel5.html` uses `zimbali-hole3.js` (from `src/data/zimbali.json`).
   - Photos: headless Chrome `--screenshot --window-size=1080,1350 file://…/posts.html#<n>`.
-  - Videos: `swift render-video.swift <page.html> <hash> <out.mp4>` (WKWebView snapshots →
+  - Videos: `swift render-video.swift <page.html> <hash> <out.mp4>` (if the Swift interpreter
+    crashes, compile it with `swiftc` first; pass an absolute page path and a non-empty hash) (WKWebView snapshots →
     AVAssetWriter H.264; page defines `window.DURATION` and `window.render(t)`).
   - Stills for checking: `preview.html#<reel>,<t>` or `preview.html#reel4.html,<t>`.
 - Rules: keep text in the Reels safe zone (captions top ~170 px, clear of the right-hand
-  buttons), phone screens are faithful recreations of the app (vector holes, not satellite
-  images), no unverified claims (e.g. no battery % numbers; say "Testing now at King David
+  buttons), phone screens are faithful recreations of the app (vector holes; satellite only from
+  Teagan's own app screenshots/recordings, with Apple's logo and Legal link left as they are, never
+  downloaded imagery), no unverified claims (e.g. no battery % numbers; say "Testing now at King David
   Mowbray", not an App Store date), credit "Map data © OpenStreetMap" on hole art.
 
 ## Courses we could make playable (OpenStreetMap survey, 9 Nov 2026)
@@ -353,6 +389,15 @@ every hole when adding one. Each still needs tee ratings confirmed from its scor
     limiting"): wait about an hour with the tab open, then Save again.
   - Tags: hole line `golf=hole` + `ref`, `par`, `handicap` (stroke index), drawn tee → green;
     areas `golf=green`, `golf=tee`, `golf=fairway`, `golf=bunker`, `natural=water`.
+- **Southbroom Golf Club (KZN, way 702292952): added 4 Dec 2026.** Teagan mapped it on OSM as
+  "GolfBru" (4 Dec). Check bbox: 30.3110,-30.9300,30.3300,-30.9130. Par 72 and SI match the club
+  website's card; OSM lines are 0–33 m shorter than the White lengths (hole 5: 214 vs 247 m).
+  Club card (White, m): par 4 4 4 3 4 5 4 3 5 | 4 3 4 4 3 4 4 5 5; SI 13 5 1 17 15 11 3 9 7 |
+  12 10 18 4 8 16 2 14 6; 340 342 367 113 247 434 378 159 413 | 282 150 293 311 186 327 358 444
+  427 = 5571. Club lists White 5571 m/129, Blue 5179/126 (men), Red 4971/132, Grey 4651/127
+  (ladies). Ratings from GolfRSA's sheet, matched by slope: White 70.0, Blue 67.8, Red ladies
+  72.1 (GolfRSA "Yellow(w)"), Grey ladies 69.7 (GolfRSA "Red(w)"). GolfRSA also has men's Red
+  64.8/117 and Yellow 66.7/121, not on the club page. New tee colour Grey `#9A9AA0`.
 - **Not mapped at all:** Zimbali Lakes and Prince's Grant (KZN), among
   many others. Options: map them on OpenStreetMap, or build an in-app "map a course" mode.
 

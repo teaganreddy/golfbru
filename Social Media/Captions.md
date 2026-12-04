@@ -100,6 +100,13 @@ On screen: home screen → King David Mowbray, white tees → 2 players, Ben and
 `#golfbru #matchplay #golf #golfapp #capetowngolf #golfsouthafrica`
 Audio idea: a steady, upbeat track; this one is longer, so choose something that doesn't peak too early. Good as the pinned Reel.
 
+### Reel 05 · 20 courses, live weather, target marker (29 s)
+On screen: "20 courses on GolfBru" (Western Cape 7, Gauteng 3, KwaZulu-Natal 10) → course picker scrolls through all three provinces → Zimbali, hole 3 (par 5) → tap the weather pill, wind 16 → 21 km/h, plays like 483 → 489 → tap the map, target at 296 m with 3 bunkers ahead (real satellite map from the app) → drag it back to 205 m: 0 hazards, 3 Wood → logo.
+> 20 courses and counting, bru. ⛳ Western Cape, Gauteng and now KZN: Zimbali, Durban Country Club, Royal Durban, Mount Edgecombe, Kloof, Bluff and more.
+> Wind picked up? Tap the weather for a fresh plays-like number. Laying up? Drop a target on the map, drag it and watch the distance, club and bunkers update live.
+`#golfbru #golfsouthafrica #kzngolf #durbangolf #zimbali #capetowngolf #golfapp #layup`
+Audio idea: something upbeat with a build; the province count at the start should land on a beat.
+
 ---
 
 ## Reminders

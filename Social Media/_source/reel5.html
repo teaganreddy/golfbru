@@ -1,0 +1,484 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="common.css" />
+<style>
+  .caption {
+    position: absolute; left: 80px; right: 160px; top: 170px;
+    font-size: 70px; font-weight: 700; letter-spacing: -2.6px; line-height: 1.03;
+  }
+  .caption .muted { color: var(--muted); }
+  .phone { left: 160px; top: 0; transform-origin: 50% 0; }
+  .layer { position: absolute; inset: 0; background: #fff; overflow: hidden; }
+
+  .tap {
+    position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 55px;
+    background: rgba(10, 10, 11, 0.16); border: 4px solid rgba(10, 10, 11, 0.35); pointer-events: none; opacity: 0;
+  }
+
+  /* opening title */
+  .title { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 90px; gap: 26px; }
+  .title .n { font-size: 330px; font-weight: 700; letter-spacing: -16px; line-height: 0.85; font-variant-numeric: tabular-nums; }
+  .title .w { font-size: 104px; font-weight: 700; letter-spacing: -4.5px; line-height: 0.98; margin-top: -10px; }
+  .prov { display: flex; align-items: baseline; justify-content: space-between; font-size: 52px; font-weight: 600; letter-spacing: -1.4px; padding: 30px 0; border-top: 2px solid var(--line); }
+  .prov b { font-variant-numeric: tabular-nums; }
+  .prov small { font-size: 30px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 6px 18px; border-radius: 999px; letter-spacing: 0; margin-left: 18px; vertical-align: 8px; }
+
+  /* home screen */
+  .home .inner { padding: 120px 40px 300px; }
+  .home .top { display: flex; align-items: center; justify-content: space-between; }
+  .home .av { width: 64px; height: 64px; border-radius: 32px; background: var(--surface); }
+  .home h1 { font-size: 72px; letter-spacing: -2.4px; margin-top: 30px; }
+  .home .hi { font-size: 24px; color: var(--muted); margin-top: 18px; }
+  .lbl2 { font-size: 25px; font-weight: 500; color: var(--muted); margin: 30px 0 12px; }
+  .crs { border: 2px solid var(--line); border-radius: 26px; padding: 24px 26px; display: flex; align-items: center; gap: 16px; }
+  .crs b { font-size: 31px; display: block; letter-spacing: -0.4px; }
+  .crs span { font-size: 22px; color: var(--muted); display: block; margin-top: 4px; }
+  .crs .chg { margin-left: auto; font-size: 27px; font-weight: 600; color: var(--accent); }
+  .pv { font-size: 22px; color: var(--muted); margin: 26px 0 10px 4px; }
+  .grp { border: 2px solid var(--line); border-radius: 26px; padding: 0 26px; }
+  .pr { display: flex; align-items: center; height: 96px; }
+  .pr + .pr { border-top: 1px solid var(--line); }
+  .pr b { font-size: 29px; font-weight: 600; display: block; letter-spacing: -0.3px; }
+  .pr span { font-size: 21px; color: var(--muted); }
+  .pr .tick { margin-left: auto; color: var(--accent); font-size: 34px; font-weight: 700; }
+  .startbar { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; background: linear-gradient(rgba(255,255,255,0), #fff 30%); }
+  .start { position: absolute; left: 40px; right: 40px; bottom: 60px; height: 96px; border-radius: 28px; background: var(--text); color: #fff; font-size: 32px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+
+  /* hole screen */
+  .map { position: absolute; left: 0; right: 0; top: 0; background: #2c3a26; overflow: hidden; }
+  .mtag { position: absolute; transform: translateX(-50%); height: 47px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; border-radius: 30px; padding: 0 20px; font-size: 24px; font-weight: 700; white-space: nowrap; }
+  .tabs { position: absolute; left: 0; right: 0; bottom: 0; height: 118px; background: #fff; border-top: 1px solid var(--line); display: flex; padding-top: 14px; }
+  .tabs div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 18px; font-weight: 500; color: var(--muted); }
+  .tabs div.on { color: var(--text); }
+  .tabs svg { width: 36px; height: 36px; }
+  .topbar { position: absolute; left: 30px; right: 30px; top: 104px; display: flex; align-items: center; justify-content: space-between; }
+  .fbtn { width: 76px; height: 76px; border-radius: 38px; background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center; font-size: 34px; }
+  .hp { background: #fff; border-radius: 36px; padding: 10px 36px; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .hp b { display: block; font-size: 34px; letter-spacing: -0.6px; }
+  .hp span { font-size: 22px; color: var(--muted); }
+  .wx { position: absolute; border-radius: 38px; background: #fff; padding: 0 0 0 26px; display: flex; align-items: center; gap: 14px; }
+  .wx .ic { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 28px; }
+  .wx .m { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .wx .s { font-size: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .spin { width: 26px; height: 26px; border-radius: 13px; border: 4px solid var(--line); border-top-color: var(--muted); }
+  .aim { position: absolute; left: 26px; display: flex; align-items: center; gap: 10px; border-radius: 40px; white-space: nowrap; }
+  .aim.hint { height: 56px; padding: 0 24px; background: rgba(10,10,11,0.55); color: #fff; font-size: 22px; font-weight: 500; }
+  .aim.back { padding: 0 26px; background: #fff; font-size: 25px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+  .gps { position: absolute; right: 26px; height: 80px; padding: 0 28px; border-radius: 40px; background: var(--text); color: #fff; font-size: 26px; font-weight: 600; display: flex; align-items: center; gap: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+  .credit { position: absolute; right: 22px; font-size: 17px; color: rgba(10,10,11,0.55); }
+  .tagf { position: absolute; transform: translate(-50%, -100%); background: #fff; border-radius: 30px; padding: 8px 20px; font-size: 24px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+  .teel { position: absolute; transform: translate(-50%, -50%); background: var(--text); color: #fff; font-size: 18px; font-weight: 800; letter-spacing: 1.4px; padding: 5px 12px; border-radius: 10px; }
+  .cross { position: absolute; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 31px; border: 5px solid #fff; background: rgba(10,10,11,0.25); }
+  .cross::before, .cross::after { content: ''; position: absolute; left: 50%; top: 50%; background: #fff; transform: translate(-50%, -50%); }
+  .cross::before { width: 26px; height: 4px; }
+  .cross::after { width: 4px; height: 26px; }
+
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 43px 43px 0 0; padding: 30px 36px 0; }
+  .dist-row .num { font-size: 96px; }
+  .dist-row .num .unit { font-size: 38px; }
+  .dist-row .lbl { font-size: 24px; }
+  .clubrow { display: flex; gap: 18px; margin-top: 30px; }
+  .clubc { flex: 1; display: flex; align-items: center; gap: 18px; background: var(--surface); border-radius: 26px; padding: 26px 28px; }
+  .clubc b { flex: 1; font-size: 40px; letter-spacing: -0.8px; }
+  .clubc span { font-size: 24px; color: var(--muted); }
+  .hzt { width: 138px; border-radius: 26px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .hzt b { font-size: 36px; font-variant-numeric: tabular-nums; }
+  .hzt span { font-size: 21px; color: var(--muted); }
+  .hzt.open { background: var(--text); color: #fff; }
+  .hzt.open span { color: #c9c9ce; }
+  .hzl { margin-top: 18px; border: 2px solid var(--line); border-radius: 26px; padding: 0 26px; }
+  .hzr { display: flex; align-items: center; gap: 16px; height: 76px; font-size: 27px; }
+  .hzr + .hzr { border-top: 1px solid var(--line); }
+  .hzr i { width: 18px; height: 18px; border-radius: 9px; background: var(--sand); }
+  .hzr .r { margin-left: auto; color: var(--muted); font-size: 22px; font-variant-numeric: tabular-nums; }
+  .stat { font-size: 21px; color: var(--muted); text-align: right; margin-top: 14px; }
+
+  .endcard { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 46px; text-align: center; }
+</style>
+</head>
+<body>
+<section class="canvas reel" id="stage"></section>
+
+<script src="zimbali-hole3.js"></script>
+<script src="common.js"></script>
+<script>
+// Reel 05: 20 courses (Western Cape, Gauteng, KZN), live weather refresh, target marker.
+// The hole is Zimbali hole 3 from OpenStreetMap; distances, hazards and plays like are worked
+// out from the real geometry the same way the app does (hazardsAhead in src/lib/geo.ts).
+const stage = document.getElementById('stage');
+const PHONE_TOP = 400;
+const PHONE_SCALE = 0.92;
+const SW = 716;
+const SH = 1516;
+
+// Same order as the app's course picker.
+const COURSES = {
+  'Western Cape': [
+    ['King David Mowbray Golf Club', 'Mowbray, CT', 72], ['Durbanville Golf Club', 'Durbanville, CT', 72],
+    ['Rondebosch Golf Club', 'Rondebosch, CT', 72], ['Bellville Golf Club', 'Bellville, CT', 72],
+    ['Parow Golf Club', 'Parow, CT', 72], ['Stellenbosch Golf Club', 'Stellenbosch', 72], ['De Zalze Golf Club', 'Stellenbosch', 72],
+  ],
+  Gauteng: [['Reading Country Club', 'Alberton', 71], ['Royal Oak Country Club', 'Brakpan', 72], ['State Mines Country Club', 'Brakpan', 72]],
+  'KwaZulu-Natal': [
+    ['Royal Durban Golf Club', 'Durban', 72], ['Durban Country Club (Beachwood)', 'Durban', 72],
+    ['Mount Edgecombe (The Lakes)', 'Mount Edgecombe', 72], ['Umkomaas Golf Club', 'Umkomaas', 70],
+    ['Zimbali Country Club', 'Ballito', 72], ['Durban Country Club (Championship)', 'Durban', 72],
+    ['Windsor Park Golf Course', 'Durban', 72], ['Bluff National Park Golf Club', 'Bluff, Durban', 72],
+    ['Kloof Country Club', 'Kloof', 70], ['Mount Edgecombe (The Woods)', 'Mount Edgecombe', 70],
+  ],
+};
+
+// ---------- geometry (as in src/lib/geo.ts) ----------
+const H = window.ZIMBALI3;
+const deg = (r) => (r * 180) / Math.PI;
+function bearing(a, b) {
+  const y = Math.sin(rad(b[1] - a[1])) * Math.cos(rad(b[0]));
+  const x = Math.cos(rad(a[0])) * Math.sin(rad(b[0])) - Math.sin(rad(a[0])) * Math.cos(rad(b[0])) * Math.cos(rad(b[1] - a[1]));
+  return (deg(Math.atan2(y, x)) + 360) % 360;
+}
+const centroid = (poly) => [poly.reduce((s, p) => s + p[0], 0) / poly.length, poly.reduce((s, p) => s + p[1], 0) / poly.length];
+function hazardsAhead(player, target) {
+  const toTarget = distance(player, target);
+  const tb = bearing(player, target);
+  const notes = [];
+  for (const h of H.hazards) {
+    const c = centroid(h.polygon);
+    const d = distance(player, c);
+    const off = ((bearing(player, c) - tb + 540) % 360) - 180;
+    if (Math.abs(off) > 40 || d > toTarget + 15) continue;
+    const edges = h.polygon.map((p) => distance(player, p));
+    const reach = Math.min(...edges);
+    const carry = Math.max(...edges);
+    if (carry < 10) continue;
+    const lateral = Math.sin(rad(off)) * d;
+    const side = Math.abs(lateral) < 10 ? 'in front' : lateral < 0 ? 'left' : 'right';
+    notes.push({ kind: h.kind, side, reach: Math.round(reach), carry: Math.round(carry) });
+  }
+  return notes.sort((a, b) => a.reach - b.reach);
+}
+/** Point `m` metres from the tee along the line of play. */
+function fromTee(m) {
+  const p = H.path;
+  for (let i = 1; i < p.length; i++) {
+    const seg = distance(p[i - 1], p[i]);
+    if (m <= seg) return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * (m / seg), p[i - 1][1] + (p[i][1] - p[i - 1][1]) * (m / seg)];
+    m -= seg;
+  }
+  return p[p.length - 1];
+}
+const lerpLL = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+
+const TEE = H.tee;
+const GREEN = H.green.middle;
+// Plays-like factors before/after the weather refresh (a quartering headwind picking up).
+const K_OLD = 0.03;
+const K_NEW = 0.042;
+const playsLike = (d, k) => Math.round(d * (1 + k));
+const BAG = [['Driver', 230], ['3 Wood', 210], ['5 Wood', 195], ['4 Hybrid', 185], ['5 Iron', 170]]; // Driver 230 as in the screenshot
+const clubFor = (m) => BAG.reduce((best, c) => (Math.abs(c[1] - m) < Math.abs(best[1] - m) ? c : best));
+const TARGET_A = fromTee(298);
+const TARGET_B = fromTee(206);
+
+// ---------- building blocks ----------
+const el = (html) => {
+  const d = document.createElement('div');
+  d.innerHTML = html.trim();
+  return d.firstChild;
+};
+function caption(html) {
+  const c = el(`<div class="caption">${html}</div>`);
+  stage.appendChild(c);
+  return c;
+}
+
+// Opening title
+const PROV_COUNTS = [['Western Cape', 7], ['Gauteng', 3], ['KwaZulu-Natal', 10]];
+const title = el(`
+  <div class="title">
+    <div class="n green" id="tn">0</div>
+    <div class="w">courses on GolfBru.</div>
+    <div style="margin-top:70px">
+      ${PROV_COUNTS.map(([p, n], i) => `<div class="prov" id="pv${i}"><span>${p}${i === 2 ? '<small>New</small>' : ''}</span><b>${n}</b></div>`).join('')}
+    </div>
+  </div>`);
+stage.appendChild(title);
+
+const phone = el(`<div class="phone"><div class="screen"><div class="island"></div></div></div>`);
+stage.appendChild(phone);
+const screen = phone.querySelector('.screen');
+
+// Home with the course picker open
+let picker = '';
+Object.entries(COURSES).forEach(([prov, list]) => {
+  picker += `<div class="pv">${prov}</div><div class="grp">${list
+    .map(([n, a, par]) => `<div class="pr" data-n="${n}"><div><b>${n}</b><span>${a} · Par ${par}</span></div><div class="tick"></div></div>`)
+    .join('')}</div>`;
+});
+const home = el(`
+  <div class="layer home">
+    <div class="inner" id="inner">
+      <div class="top"><img src="golfbru-flag-green-wordmark.svg" style="height:46px" /><div class="av"></div></div>
+      <div class="hi">Howzit</div>
+      <h1>New round</h1>
+      <div class="lbl2">Course</div>
+      <div class="crs" id="crs"><div><b id="cn">King David Mowbray Golf Club</b><span id="ca">Mowbray, CT · Par 72</span><span id="ct">White tees · Rating 70.0 · Slope 121</span></div><div class="chg" id="chg">Change</div></div>
+      <div id="picker" style="display:none">${picker}</div>
+    </div>
+    <div class="startbar"></div>
+    <div class="start" id="start">Start round</div>
+  </div>`);
+screen.appendChild(home);
+const inner = home.querySelector('#inner');
+const zimRow = home.querySelector('[data-n="Zimbali Country Club"]');
+
+// Hole screen: the map is Teagan's own screenshot of the app (Apple Maps satellite, Zimbali
+// hole 3, no target). Everything that changes is drawn over it in the same place and style.
+// Screenshot is 924 px wide; tee→green runs straight up at x 480, 1.40 px per metre, tee at y 1011
+// (fitted to the three bunkers, which land within ~3 px).
+const K = SW / 924; // screenshot px -> screen px
+const PT = 2.35 * K; // one iOS point in screen px
+const MAP_H = Math.round(1185 * K);
+const SHEET_TOP = Math.round(1180 * K);
+const CORR = 469 / distance(TEE, GREEN); // the app shows 469 m; match its distance maths
+const dist = (a, b) => distance(a, b) * CORR;
+const ANG = (() => {
+  const g = [(GREEN[1] - TEE[1]) * 111320 * Math.cos(rad(TEE[0])), (GREEN[0] - TEE[0]) * 110540];
+  return Math.atan2(g[0], g[1]);
+})();
+const P = (ll) => {
+  const x0 = (ll[1] - TEE[1]) * 111320 * Math.cos(rad(TEE[0]));
+  const y0 = (ll[0] - TEE[0]) * 110540;
+  const x = x0 * Math.cos(ANG) - y0 * Math.sin(ANG);
+  const y = x0 * Math.sin(ANG) + y0 * Math.cos(ANG);
+  return [(480 + 1.4 * x) * K, (1011 - 1.4 * y) * K];
+};
+const [tx, ty] = P(TEE);
+const [gx, gy] = P(GREEN);
+const FLAG_SVG = `<svg width="${Math.round(13 * PT)}" height="${Math.round(13 * PT)}" viewBox="0 0 24 24"><path d="M5 22V3h12l-2.5 4L17 11H7v11z" fill="#12a150"/></svg>`;
+const hole = el(`
+  <div class="layer">
+    <div class="map" style="height:${MAP_H}px">
+      <img id="mapA" src="zimbali-h3-map.png" style="position:absolute;left:0;top:0;width:${SW}px" />
+      <img id="mapB" src="zimbali-h3-map-target.png" style="position:absolute;left:0;top:0;width:${SW}px;display:none" />
+      <svg width="${SW}" height="${MAP_H}" style="position:absolute;left:0;top:0">
+        <polyline id="aimline" fill="none" stroke="#2f7df6" stroke-width="${2.5 * PT}" stroke-dasharray="${6 * PT} ${6 * PT}" opacity="0"/>
+      </svg>
+      <div class="cross" id="cross" style="opacity:0"></div>
+      <div class="mtag" id="ttag" style="opacity:0"><span id="tnum"></span> m</div>
+      <div class="mtag" id="ftag" style="left:${480 * K}px;top:${326 * K}px;min-width:${188 * K}px">${FLAG_SVG}<span id="fnum">469</span> m</div>
+      <div class="wx" id="wx" style="left:${677 * K}px;top:${129 * K}px;width:${215 * K}px;height:${97 * K}px">
+        <div class="ic" id="wxic">↻</div><div><div class="m" id="wxm">16 km/h</div><div class="s" id="wxs">24°C</div></div>
+      </div>
+      <div class="aim back" id="back" style="left:${14 * PT}px;top:${1042 * K}px;height:${44 * PT}px;display:none">×&nbsp;&nbsp;Back to flag</div>
+    </div>
+    <div class="sheet" style="top:${SHEET_TOP}px">
+      <div class="dist-row">
+        <div><div class="big num"><span id="d1">469</span><span class="unit"> m</span></div><div class="lbl" id="d1l">Middle of green</div></div>
+        <div class="vline"></div>
+        <div><div class="big num green"><span id="d2"></span><span class="unit"> m</span></div><div class="lbl">Plays like ⓘ</div></div>
+      </div>
+      <div class="clubrow">
+        <div class="clubc"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#8a8a8f" stroke-width="1.6" stroke-linecap="round"><path d="M12 19V3l7 3-7 3"/><path d="M5 21c1.5-2 4-3 7-3s5.5 1 7 3"/></svg><b id="club"></b><span id="clubd"></span></div>
+        <div class="hzt" id="hzt"><b id="hzn"></b><span id="hzw">Hazards</span></div>
+      </div>
+      <div class="hzl" id="hzl" style="display:none"></div>
+      <div class="stat">From the tee · tap Update GPS for your position</div>
+    </div>
+    <div class="tabs">
+      <div class="on"><svg viewBox="0 0 24 24"><path d="M5 22V3h14l-3 5 3 5H7v9z" fill="#0a0a0b"/></svg>Hole</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="#8a8a8f" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Scorecard</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="#8a8a8f" stroke-width="1.6" stroke-linecap="round"><path d="M12 19V3l7 3-7 3"/><path d="M5 21c1.5-2 4-3 7-3s5.5 1 7 3"/></svg>My Bag</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="#8a8a8f" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3.2"/><path d="M6 18.5c1.5-2 3.5-3 6-3s4.5 1 6 3"/></svg>Profile</div>
+    </div>
+  </div>`);
+screen.appendChild(hole);
+const q = (s) => hole.querySelector(s);
+
+const tap = el(`<div class="tap"></div>`);
+stage.appendChild(tap);
+
+const end = el(`
+  <div class="endcard">
+    <img src="golfbru-flag-green-wordmark.svg" style="width:720px" />
+    <div class="subhead" style="font-size:46px">Your pocket caddie, bru.</div>
+    <div class="kicker" style="font-size:32px;margin-top:40px;line-height:1.5">20 courses · Western Cape, Gauteng &amp; KZN<br />Testing now at King David Mowbray</div>
+    <div class="kicker" style="font-size:20px;position:absolute;bottom:110px">Map data © OpenStreetMap contributors</div>
+  </div>`);
+stage.appendChild(end);
+
+const CAPS = [
+  [caption('Western Cape.<br /><span class="muted">Gauteng.</span>'), 3.7, 6.6],
+  [caption('And now <span class="green">KZN.</span><br /><span class="muted">Ballito to Umkomaas.</span>'), 6.8, 10.0],
+  [caption('Zimbali, hole 3.<br /><span class="muted">Par 5, from the tee.</span>'), 10.4, 12.6],
+  [caption('Wind picking up?<br /><span class="green">Tap to refresh.</span>'), 12.8, 16.4],
+  [caption('Tap the map<br /><span class="green">to drop a target.</span>'), 16.6, 19.8],
+  [caption('Drag it.<br /><span class="muted">Everything updates live.</span>'), 20.0, 23.0],
+  [caption('Short of the bunkers.<br /><span class="green">3 Wood it is.</span>'), 23.2, 26.4],
+];
+
+// ---------- timeline helpers ----------
+const rel = (node) => {
+  const r = node.getBoundingClientRect();
+  const s = stage.getBoundingClientRect();
+  return [r.left + r.width / 2 - s.left, r.top + r.height / 2 - s.top];
+};
+const screenToStage = (x, y) => {
+  const r = screen.getBoundingClientRect();
+  const s = stage.getBoundingClientRect();
+  const k = r.width / SW;
+  return [r.left - s.left + x * k, r.top - s.top + y * k];
+};
+let tapShown = false;
+function showTap(x, y, k, hold = false) {
+  tap.style.left = x + 'px';
+  tap.style.top = y + 'px';
+  tap.style.opacity = hold ? 1 : k < 0.3 ? 1 : 1 - (k - 0.3) / 0.7;
+  tap.style.transform = `scale(${hold ? 0.85 : k < 0.3 ? 1 - k : 0.7 + (k - 0.3) * 1.2})`;
+  tapShown = true;
+}
+function tapOn(node, t, at) {
+  const k = (t - at) / 0.5;
+  if (k < 0 || k > 1) return;
+  const [x, y] = rel(node);
+  showTap(x, y, k);
+}
+const inOut = (x) => {
+  x = clamp(x);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+const show = (node, on) => (node.style.display = on ? '' : 'none');
+
+// ---------- timeline ----------
+const T = {
+  change: 4.3, scrollFrom: 5.0, scrollTo: 8.6, pick: 9.1, start: 9.9, hole: 10.3,
+  wxTap: 13.6, wxDone: 14.5, drop: 17.2, hzTap: 18.6, dragFrom: 20.4, dragTo: 22.6, back: 25.4, end: 26.4,
+};
+
+window.DURATION = 29;
+window.render = (t) => {
+  tapShown = false;
+
+  // Opening title: 20 counts up, provinces drop in
+  const titleOut = between(t, 3.1, 3.6);
+  title.style.opacity = 1 - titleOut;
+  title.style.transform = `translateY(${-titleOut * 60}px)`;
+  document.getElementById('tn').textContent = Math.round(20 * between(t, 0.2, 1.6));
+  PROV_COUNTS.forEach((_, i) => {
+    const k = between(t, 0.9 + i * 0.4, 1.4 + i * 0.4);
+    const p = document.getElementById('pv' + i);
+    p.style.opacity = k;
+    p.style.transform = `translateY(${(1 - k) * 30}px)`;
+  });
+
+  const enter = between(t, 3.4, 4.3);
+  const leave = between(t, T.end - 0.6, T.end);
+  phone.style.transform = `translateY(${PHONE_TOP + (1 - enter) * 500 + leave * 300}px) scale(${PHONE_SCALE})`;
+  phone.style.opacity = enter * (1 - leave);
+  CAPS.forEach(([c, a, b]) => {
+    c.style.opacity = between(t, a, a + 0.45) * (1 - between(t, b - 0.35, b));
+    c.style.transform = `translateY(${(1 - between(t, a, a + 0.45)) * 30}px)`;
+  });
+
+  // Home: open the picker, scroll to KZN, pick Zimbali, start
+  const open = t > T.change + 0.2 && t < T.pick + 0.5;
+  show(home.querySelector('#picker'), open);
+  home.querySelector('#chg').textContent = open ? 'Done' : 'Change';
+  tapOn(home.querySelector('#chg'), t, T.change);
+  const maxScroll = zimRow.offsetTop + zimRow.offsetHeight / 2 - 900;
+  const scroll = open ? maxScroll * inOut((t - T.scrollFrom) / (T.scrollTo - T.scrollFrom)) : 0;
+  inner.style.transform = `translateY(${-scroll}px)`;
+  const picked = t > T.pick + 0.15;
+  home.querySelectorAll('.pr').forEach((r) => {
+    const on = picked ? r === zimRow : r.dataset.n === 'King David Mowbray Golf Club';
+    r.querySelector('.tick').textContent = on ? '✓' : '';
+  });
+  tapOn(zimRow, t, T.pick);
+  if (picked) {
+    home.querySelector('#cn').textContent = 'Zimbali Country Club';
+    home.querySelector('#ca').textContent = 'Ballito · Par 72';
+    home.querySelector('#ct').textContent = 'White tees · Rating 72.2 · Slope 129';
+  } else {
+    home.querySelector('#cn').textContent = 'King David Mowbray Golf Club';
+    home.querySelector('#ca').textContent = 'Mowbray, CT · Par 72';
+    home.querySelector('#ct').textContent = 'White tees · Rating 70.0 · Slope 121';
+  }
+  tapOn(home.querySelector('#start'), t, T.start);
+
+  const kh = between(t, T.hole, T.hole + 0.45);
+  hole.style.transform = `translateX(${(1 - kh) * 100}%)`;
+  hole.style.visibility = t >= T.hole ? 'visible' : 'hidden';
+
+  // Weather refresh
+  const loading = t > T.wxTap + 0.1 && t < T.wxDone;
+  const fresh = t >= T.wxDone;
+  q('#wxic').innerHTML = loading ? `<div class="spin" style="transform:rotate(${(t * 720) % 360}deg)"></div>` : '↻';
+  q('#wxm').textContent = fresh ? '21 km/h' : '16 km/h';
+  q('#wxs').textContent = fresh ? '23°C' : '24°C';
+  q('#wx').style.transform = `scale(${fresh ? 1 + 0.08 * (1 - between(t, T.wxDone, T.wxDone + 0.5)) : 1})`;
+  tapOn(q('#wx'), t, T.wxTap);
+  const k = fresh ? K_OLD + (K_NEW - K_OLD) * between(t, T.wxDone, T.wxDone + 0.7) : K_OLD;
+
+  // Target: drop, open hazards, drag back, then back to flag
+  const hasTarget = t >= T.drop + 0.15 && t < T.back + 0.15;
+  const dk = inOut((t - T.dragFrom) / (T.dragTo - T.dragFrom));
+  const target = hasTarget ? lerpLL(TARGET_A, TARGET_B, dk) : null;
+  const end_ = target ?? GREEN;
+  const d = Math.round(dist(TEE, end_));
+  const pl = playsLike(d, k);
+  const club = clubFor(pl);
+  const hz = hazardsAhead(TEE, end_).map((h) => ({ ...h, reach: Math.round(h.reach * CORR), carry: Math.round(h.carry * CORR) }));
+
+  const [ax, ay] = target ? P(target) : [0, 0];
+  if (target) {
+    const pop = springy((t - T.drop - 0.15) / 0.5);
+    q('#cross').style.cssText = `left:${ax}px;top:${ay}px;opacity:1;transform:scale(${0.4 + 0.6 * pop})`;
+    q('#ttag').style.cssText = `left:${ax}px;top:${ay - 24 * PT}px;opacity:${clamp(pop)};transform:translate(-50%,-100%)`;
+    q('#tnum').textContent = d;
+    q('#aimline').setAttribute('points', [[tx, ty], [ax, ay], [gx, gy]].map((p) => p.join(',')).join(' '));
+    q('#aimline').setAttribute('opacity', 1);
+    q('#fnum').textContent = Math.round(dist(target, GREEN));
+  } else {
+    q('#cross').style.opacity = 0;
+    q('#ttag').style.opacity = 0;
+    q('#aimline').setAttribute('opacity', 0);
+    q('#fnum').textContent = 469;
+  }
+  show(q('#mapA'), !target);
+  show(q('#mapB'), !!target);
+  show(q('#back'), !!target);
+  q('#d1').textContent = d;
+  q('#d1l').textContent = target ? 'To target' : 'Middle of green';
+  q('#d2').textContent = pl;
+  q('#club').textContent = club[0];
+  q('#clubd').textContent = club[1] + ' m';
+  q('#hzn').textContent = hz.length;
+  q('#hzw').textContent = hz.length === 1 ? 'Hazard' : 'Hazards';
+  const hzOpen = t > T.hzTap + 0.15 && hz.length > 0 && target;
+  q('#hzt').className = 'hzt' + (hzOpen ? ' open' : '');
+  show(q('#hzl'), hzOpen);
+  q('#hzl').innerHTML = hz
+    .map((h) => `<div class="hzr"><i></i><span>Bunker ${h.side}</span><span class="r">${h.reach} m reach · ${h.carry} m carry</span></div>`)
+    .join('');
+
+  // taps on the map, hazards tab and Back to flag
+  if (t >= T.drop && t < T.drop + 0.5) {
+    const [sx, sy] = screenToStage(...P(TARGET_A));
+    showTap(sx, sy, (t - T.drop) / 0.5);
+  }
+  tapOn(q('#hzt'), t, T.hzTap);
+  // the drag: finger rests below the crosshair (dragging is relative, so it never covers it)
+  if (t >= T.dragFrom - 0.3 && t <= T.dragTo + 0.2) {
+    const [sx, sy] = screenToStage(ax, ay + 130);
+    showTap(sx, sy, 0, true);
+  }
+  tapOn(q('#back'), t, T.back);
+
+  end.style.opacity = between(t, T.end - 0.2, T.end + 0.4);
+  if (!tapShown) tap.style.opacity = 0;
+};
+window.render(0);
+</script>
+</body>
+</html>
