@@ -100,7 +100,8 @@ project changes, update the relevant section here in the same piece of work.
 - **Apple Watch app:** SwiftUI target in `targets/watch/` (config in `expo-target.config.js`),
   added at prebuild by the `@bacons/apple-targets` plugin (v5, dev dependency). Bundle ID
   `com.golfbru.app.watchkitapp`, watchOS 10+, embedded in `GolfBru.app/Watch/`. Expo Go can't
-  run it. The workflow downloads the watchOS platform and no longer passes `-sdk iphoneos`
+  run it. The workflow tries to download the watchOS platform (3 tries, never fails the build: on 4 Dec the
+  first run failed there with "Unable to connect to simulator", exit 70) and no longer passes `-sdk iphoneos`
   (that would force the watch target onto the iPhone SDK); the "Package .ipa" step lists the
   Watch folder. Prebuild warns "missing ios.appleTeamId"; harmless for the unsigned build.
   Install test: in Sideloadly's log, look for a line saying Watch apps will be stripped; after

@@ -26,10 +26,19 @@ jobs:
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
-      # The Apple Watch app (targets/watch) needs this Xcode's watchOS platform. Quick if the
-      # runner already has it; otherwise it downloads (a few minutes).
+      # The Apple Watch app (targets/watch) may need this Xcode's watchOS platform. The runner
+      # often has it already; the download can fail with "Unable to connect to simulator", so
+      # this step never stops the build. If the build then says watchOS isn't installed, look here.
       - name: Make sure the watchOS platform is installed
-        run: xcodebuild -downloadPlatform watchOS
+        run: |
+          xcodebuild -showsdks | grep -i watch || true
+          xcrun simctl list runtimes | grep -i watchos && exit 0
+          xcrun simctl list > /dev/null 2>&1 || true
+          for i in 1 2 3; do
+            xcodebuild -downloadPlatform watchOS && exit 0
+            echo "Download attempt $i failed; waiting 20 s"; sleep 20
+          done
+          echo "::warning::Could not download the watchOS platform; trying the build anyway"
 
       - run: npm ci
 
